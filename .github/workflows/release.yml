@@ -1,0 +1,51 @@
+# Builds both Windows installers (Inno Setup and .NET) and attaches them to a GitHub Release
+# when you push a tag like v1.0.0. Can also be started by hand (Actions > release > Run workflow).
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  installers:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+      - name: Build Inno installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Inno\WTS.iss
+          Get-ChildItem installer\Inno\dist
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build .NET installer
+        shell: pwsh
+        run: |
+          & installer\Dotnet\build-payload.ps1
+          dotnet publish installer\Dotnet\WTS.Setup.csproj -c Release -o installer\Dotnet\dist\publish
+          Copy-Item installer\Dotnet\dist\publish\WTS-Setup-NET.exe installer\Dotnet\dist\WTS-Setup-NET-1.0.0.exe
+          Get-ChildItem installer\Dotnet\dist
+
+      - name: Collect release files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory release-files | Out-Null
+          Copy-Item installer\Inno\dist\WTS-Setup-1.0.0.exe release-files\
+          Copy-Item installer\Dotnet\dist\WTS-Setup-NET-1.0.0.exe release-files\
+          Compress-Archive -Path src\WTS -DestinationPath release-files\WTS-module-1.0.0.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WTS-installers
+          path: release-files/*
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*

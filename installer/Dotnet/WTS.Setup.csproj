@@ -1,0 +1,40 @@
+<!-- WTS - Copyright (c) 2026 OSden GK init. Original idea and base code by OSden GK init.
+     Noncommercial license with attribution - see LICENSE and NOTICE in the project root. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>WTS-Setup-NET</AssemblyName>
+    <RootNamespace>WTS.Setup</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>OSden GK init</Company>
+    <Product>WTS</Product>
+    <Description>WTS Setup</Description>
+    <Copyright>Copyright (c) 2026 OSden GK init</Copyright>
+    <!-- One self-contained exe: no .NET runtime needed on the target PC. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- payload\payload.zip is created by build-payload.ps1 (module + license + docs) and embedded in the exe. -->
+  <ItemGroup>
+    <EmbeddedResource Include="payload\payload.zip" LogicalName="payload.zip" />
+  </ItemGroup>
+
+  <Target Name="CheckPayload" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('payload\payload.zip')"
+           Text="payload\payload.zip is missing. Run build-installer.bat (or build-payload.ps1) first." />
+  </Target>
+
+</Project>

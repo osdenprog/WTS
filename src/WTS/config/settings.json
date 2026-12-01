@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "enabled": true,
+  "autoTrigger": true,
+  "useTerminalTheme": true,
+  "popupTheme": "dark",
+  "minInputChars": 1,
+  "maxItems": 12,
+  "showDetailsPanel": true,
+  "icons": "auto",
+  "onWindowMove": "follow",
+  "fontFamily": "Cascadia Code, Consolas",
+  "fontSize": 13,
+  "keyBindings": {
+    "open": "Ctrl+Spacebar"
+  },
+  "position": {
+    "offsetX": 0,
+    "offsetY": 2,
+    "width": 620,
+    "maxHeight": 330,
+    "chromeTop": 40,
+    "padding": 8
+  }
+}
