@@ -10,7 +10,7 @@
 
 $script:WTSProviders = [System.Collections.Generic.List[object]]::new()
 
-function Register-WTSProvider {
+function WTS-RegisterProvider {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)][string]$Name,
@@ -29,22 +29,22 @@ function Register-WTSProvider {
     return $provider
 }
 
-function Unregister-WTSProvider {
+function WTS-UnregisterProvider {
     [CmdletBinding()] param([Parameter(Mandatory)][string]$Name)
     $existing = $script:WTSProviders | Where-Object { $_.Name -eq $Name }
     if ($existing) { [void]$script:WTSProviders.Remove($existing) }
 }
 
-function Get-WTSProvider {
+function WTS-GetProvider {
     [CmdletBinding()] param([string]$Name)
     if ($Name) { return @($script:WTSProviders | Where-Object { $_.Name -eq $Name }) }
     return @($script:WTSProviders | Where-Object { $_.Enabled })
 }
 
-function Set-WTSProviderEnabled {
+function WTS-SetProviderEnabled {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$Name, [switch]$Enable, [switch]$Disable)
-    $p = Get-WTSProvider -Name $Name | Select-Object -First 1
+    $p = WTS-GetProvider -Name $Name | Select-Object -First 1
     if (-not $p) { Write-Warning "WTS: provider '$Name' not found."; return }
     $p.Enabled = -not $Disable
 }
@@ -98,7 +98,7 @@ function Get-WTSCompletionKind {
     }
 }
 
-[void](Register-WTSProvider -Name 'PowerShellCommandProvider' -Enable -GetCompletions {
+[void](WTS-RegisterProvider -Name 'PowerShellCommandProvider' -Enable -GetCompletions {
     param($line, $cursor)
     Get-WTSPowerShellCompletions -Line $line -Cursor $cursor
 })

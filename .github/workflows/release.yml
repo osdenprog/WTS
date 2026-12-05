@@ -1,5 +1,5 @@
-# Builds both Windows installers (Inno Setup and .NET) and attaches them to a GitHub Release
-# when you push a tag like v1.0.0. Can also be started by hand (Actions > release > Run workflow).
+# Builds the three Windows installers (Inno Setup, .NET and NSIS) and attaches them to a GitHub Release
+# when you push a tag like v1.0.1. Can also be started by hand (Actions > release > Run workflow).
 name: release
 on:
   push:
@@ -22,6 +22,16 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Inno\WTS.iss
           Get-ChildItem installer\Inno\dist
 
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer\NSIS\dist | Out-Null
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\NSIS\WTS.nsi
+          Get-ChildItem installer\NSIS\dist
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -30,16 +40,17 @@ jobs:
         run: |
           & installer\Dotnet\build-payload.ps1
           dotnet publish installer\Dotnet\WTS.Setup.csproj -c Release -o installer\Dotnet\dist\publish
-          Copy-Item installer\Dotnet\dist\publish\WTS-Setup-NET.exe installer\Dotnet\dist\WTS-Setup-NET-1.0.0.exe
+          Copy-Item installer\Dotnet\dist\publish\WTS-Setup-NET.exe installer\Dotnet\dist\WTS-Setup-NET-1.0.1.exe
           Get-ChildItem installer\Dotnet\dist
 
       - name: Collect release files
         shell: pwsh
         run: |
           New-Item -ItemType Directory release-files | Out-Null
-          Copy-Item installer\Inno\dist\WTS-Setup-1.0.0.exe release-files\
-          Copy-Item installer\Dotnet\dist\WTS-Setup-NET-1.0.0.exe release-files\
-          Compress-Archive -Path src\WTS -DestinationPath release-files\WTS-module-1.0.0.zip
+          Copy-Item installer\Inno\dist\WTS-Setup-1.0.1.exe release-files\
+          Copy-Item installer\Dotnet\dist\WTS-Setup-NET-1.0.1.exe release-files\
+          Copy-Item installer\NSIS\dist\WTS-Setup-NSIS-1.0.1.exe release-files\
+          Compress-Archive -Path src\WTS -DestinationPath release-files\WTS-module-1.0.1.zip
       - uses: actions/upload-artifact@v4
         with:
           name: WTS-installers

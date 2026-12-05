@@ -35,6 +35,10 @@ function Get-WTSDefaultSettings {
         onWindowMove     = 'follow'    # follow | hide
         fontFamily       = 'Cascadia Code, Consolas'
         fontSize         = 13
+        resizable        = $false     # allow resizing the popup with the mouse (edges and corners)
+        detailSplit      = 0          # list/description width ratio when resizable (0 = automatic)
+        popupSize        = @{ width = 0; height = 0 }   # remembered size when resizable (0 = automatic)
+        zoomOnWheel      = $true      # Ctrl + mouse wheel over the popup = zoom
         colors = (Get-WTSPalette 'dark')
         keyBindings = @{ open = 'Ctrl+Spacebar' }
         position = @{
@@ -73,7 +77,7 @@ function Merge-WTSSettings {
     }
 }
 
-function Import-WTSSettings {
+function WTS-ImportSettings {
     [CmdletBinding()] param()
     $s = Get-WTSDefaultSettings
     $path = Get-WTSSettingsPath
@@ -99,7 +103,7 @@ function Import-WTSSettings {
     $script:WTS.WtPath = $null; $script:WTS.WtStamp = $null; $script:WTS.ThemeName = $null; $script:WTS.FontFace = $null
     if ($s.useTerminalTheme -or ([string]$s.icons -ne 'letters')) {
         try {
-            $theme = Get-WTSTerminalTheme
+            $theme = WTS-GetTerminalTheme
             if ($theme) {
                 if ($s.useTerminalTheme) {
                     foreach ($k in $theme.Colors.Keys) { $s.colors[$k] = $theme.Colors[$k] }
@@ -115,7 +119,7 @@ function Import-WTSSettings {
     return $s
 }
 
-function Save-WTSSettings {
+function WTS-SaveSettings {
     [CmdletBinding()] param()
     try {
         $path = Get-WTSUserSettingsPath

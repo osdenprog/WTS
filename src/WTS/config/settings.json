@@ -11,6 +11,10 @@
   "onWindowMove": "follow",
   "fontFamily": "Cascadia Code, Consolas",
   "fontSize": 13,
+  "zoomOnWheel": true,
+  "resizable": false,
+  "detailSplit": 0,
+  "popupSize": { "width": 0, "height": 0 },
   "keyBindings": {
     "open": "Ctrl+Spacebar"
   },

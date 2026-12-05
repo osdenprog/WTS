@@ -2,7 +2,7 @@
 # Noncommercial license with attribution - see LICENSE and NOTICE in the project root.
 #------------------------------------------------------------------------------
 # WTS - CMD / DOS command provider (opt-in)
-# Enable with: Set-WTSProviderEnabled -Name 'CmdCommandProvider' -Enable
+# Enable with: WTS-SetProviderEnabled -Name 'CmdCommandProvider' -Enable
 # Only suggests when the cursor is on the FIRST word of a command.
 #------------------------------------------------------------------------------
 
@@ -32,7 +32,7 @@ function Get-WTSCMDCompletions {
     return $out
 }
 
-[void](Register-WTSProvider -Name 'CmdCommandProvider' -GetCompletions {
+[void](WTS-RegisterProvider -Name 'CmdCommandProvider' -GetCompletions {
     param($line, $cursor)
     Get-WTSCMDCompletions -Line $line -Cursor $cursor
 })

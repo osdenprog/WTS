@@ -72,7 +72,7 @@ function Get-WTTerminalSettingsPath {
     return @($cands)[0].Path
 }
 
-function Get-WTSTerminalTheme {
+function WTS-GetTerminalTheme {
     [CmdletBinding()] param()
     $path = Get-WTTerminalSettingsPath
     if (-not $path) { return $null }

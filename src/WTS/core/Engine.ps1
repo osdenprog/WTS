@@ -16,7 +16,7 @@ $script:WTS = @{
     LastSettingsCheck = [DateTime]::MinValue
     Ui = $null; Visible = $false
     Items = @(); Index = 0
-    Chords = @()
+    Chords = @(); Paused = $false
 }
 
 function Sync-WTSSettings {
@@ -30,11 +30,11 @@ function Sync-WTSSettings {
             if ((Get-Item -LiteralPath $script:WTS.WtPath).LastWriteTimeUtc -ne $script:WTS.WtStamp) { $reload = $true }
         }
         $path = Get-WTSSettingsPath
-        if ($reload) { [void](Import-WTSSettings); Stop-WTSUi }
+        if ($reload) { [void](WTS-ImportSettings); Stop-WTSUi }
         elseif ($path) {
             $stamp = (Get-Item -LiteralPath $path).LastWriteTimeUtc
             if ($stamp -ne $script:WTS.SettingsStamp -or $path -ne $script:WTS.SettingsPath) {
-                [void](Import-WTSSettings)
+                [void](WTS-ImportSettings)
                 Stop-WTSUi      # restarted lazily with the new theme on next show
             }
         }
@@ -45,7 +45,7 @@ function Get-WTSCandidates {
     [CmdletBinding()] param([string]$Line, [int]$Cursor)
     $all = [System.Collections.Generic.List[object]]::new()
     $seq = 0
-    foreach ($p in (Get-WTSProvider)) {
+    foreach ($p in (WTS-GetProvider)) {
         try {
             foreach ($x in @(& $p.GetCompletions $Line $Cursor)) {
                 if ($null -eq $x) { continue }
@@ -96,9 +96,25 @@ function Update-WTSPopup {
     Show-WTSPopup -Items $items -Index 0 -Anchor $anchor
 }
 
+function Test-WTSPaused {
+    # The eye button in the popup pauses automatic suggestions (Ctrl+Space still works).
+    $ui = $script:WTS.Ui
+    if ($ui -and $ui.Sync.Ready) { $script:WTS.Paused = [bool]$ui.Sync.Paused }
+    [bool]$script:WTS.Paused
+}
+
 function Test-WTSPopupOpen {
     $ui = $script:WTS.Ui
-    [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
+    $open = [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
+    if ($open) {
+        # An item clicked with the mouse in the popup becomes the selected item.
+        $ci = $ui.Sync.ClickIndex
+        if ($null -ne $ci -and [int]$ci -ge 0) {
+            if ([int]$ci -lt $script:WTS.Items.Count) { $script:WTS.Index = [int]$ci }
+            $ui.Sync.ClickIndex = -1
+        }
+    }
+    $open
 }
 
 function Move-WTSSelection {
@@ -135,7 +151,7 @@ function Invoke-WTSChar {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([string]$Key.KeyChar)
     try {
-        if ($script:WTS.Settings.autoTrigger -or $script:WTS.Visible) { Update-WTSPopup -ColDelta 1 }
+        if (($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused)) -or $script:WTS.Visible) { Update-WTSPopup -ColDelta 1 }
     } catch { Write-WTSLog "Char: $_ $($_.ScriptStackTrace)" }
 }
 
@@ -148,7 +164,7 @@ function Invoke-WTSBackspace {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar($Key, $Arg)
     try {
-        if ($script:WTS.Visible -or $script:WTS.Settings.autoTrigger) { Update-WTSPopup -ColDelta -1 }
+        if ($script:WTS.Visible -or ($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused))) { Update-WTSPopup -ColDelta -1 }
     } catch { Write-WTSLog "Backspace: $_" }
 }
 
@@ -235,14 +251,14 @@ function Register-WTSKeyHandlers {
     return $ok
 }
 
-function Enable-WTS {
+function WTS-Enable {
     [CmdletBinding()] param()
     if ($Host.Name -ne 'ConsoleHost') {
         Write-Warning "WTS needs a console host (PowerShell in Windows Terminal), not '$($Host.Name)'."
         return
     }
     Import-Module PSReadLine -ErrorAction Stop
-    [void](Import-WTSSettings)
+    [void](WTS-ImportSettings)
     if (-not (Start-WTSUi)) { return }
     $script:WTS.Chords = @()
     $ok = Register-WTSKeyHandlers
@@ -254,7 +270,7 @@ function Enable-WTS {
     Write-Host '  WTS - original idea and base code by OSden GK init. Noncommercial license, see LICENSE.' -ForegroundColor DarkGray
 }
 
-function Disable-WTS {
+function WTS-Disable {
     [CmdletBinding()] param()
     $script:WTS.Enabled = $false
     Hide-WTSPopup
@@ -273,22 +289,22 @@ function Disable-WTS {
     Write-Host 'WTS disabled.' -ForegroundColor DarkGray
 }
 
-function Switch-WTS {
+function WTS-Switch {
     <#
     .SYNOPSIS
     Toggles WTS in the current Windows Terminal tab: enabled -> disabled, disabled -> enabled.
     .DESCRIPTION
-    Alias: Tog-WTS. "Switch" is the approved PowerShell verb; "Tog" is provided as an alias.
+    Alias: WTS-Tog (short name for the same command).
     #>
     [CmdletBinding()] param()
-    if ($script:WTS.Enabled) { Disable-WTS } else { Enable-WTS }
+    if ($script:WTS.Enabled) { WTS-Disable } else { WTS-Enable }
 }
-Set-Alias -Name Tog-WTS -Value Switch-WTS -Scope Script
+Set-Alias -Name WTS-Tog -Value WTS-Switch -Scope Script
 
 #------------------------------------------------------------------------------
 # Diagnostics
 #------------------------------------------------------------------------------
-function Get-WTSStatus {
+function WTS-Status {
     $psr = Get-Module PSReadLine
     [pscustomobject]@{
         Enabled      = $script:WTS.Enabled
@@ -297,10 +313,11 @@ function Get-WTSStatus {
         PopupTheme   = $script:WTS.Settings.popupTheme
         Icons        = $script:WTS.Settings.icons
         TerminalFont = $script:WTS.FontFace
+        Paused       = $script:WTS.Paused
         UiRunning    = [bool]($script:WTS.Ui -and $script:WTS.Ui.Sync.Ready)
         UiError      = if ($script:WTS.Ui) { $script:WTS.Ui.Sync.Error } else { $null }
         PopupVisible = $script:WTS.Visible
-        Providers    = (Get-WTSProvider | ForEach-Object Name) -join ', '
+        Providers    = (WTS-GetProvider | ForEach-Object Name) -join ', '
         PowerShell   = $PSVersionTable.PSVersion.ToString()
         PSReadLine   = if ($psr) { $psr.Version.ToString() } else { 'not loaded' }
         Host         = $Host.Name
@@ -311,15 +328,15 @@ function Get-WTSStatus {
     }
 }
 
-function Test-WTSCompletion {
+function WTS-CompletionTest {
     [CmdletBinding()] param([string]$Line = 'Get-Chi')
-    if (-not $script:WTS.Settings) { [void](Import-WTSSettings) }
+    if (-not $script:WTS.Settings) { [void](WTS-ImportSettings) }
     Get-WTSCandidates -Line $Line -Cursor $Line.Length | Select-Object Display, Kind, ReplacementIndex, ReplacementLength, Provider
 }
 
-function Test-WTSPopup {
+function WTS-PopupTest {
     [CmdletBinding()] param([int]$Seconds = 5)
-    if (-not $script:WTS.Settings) { [void](Import-WTSSettings) }
+    if (-not $script:WTS.Settings) { [void](WTS-ImportSettings) }
     $sample = 'Get-Command', 'Get-Help', 'Get-ChildItem', 'Get-Content', 'Get-Process' | ForEach-Object {
         [pscustomobject]@{ Display = $_; InsertText = $_; ReplacementIndex = 0; ReplacementLength = 0; Tooltip = "Sample tooltip for $_"; Kind = 'Command'; Score = 1; Provider = 'Test' }
     }

@@ -50,6 +50,8 @@ function Start-WTSUi {
         Settings = $script:WTS.Settings
         BaseJson = $script:WTS.BaseJson
         Version = (Get-WTSModuleVersion)
+        ClickIndex = -1
+        Paused = [bool]$script:WTS.Paused
         FontFace = $script:WTS.FontFace
         Palettes = @{ dark = (Get-WTSPalette 'dark'); light = (Get-WTSPalette 'light') }
         SettingsPath = (Get-WTSUserSettingsPath)
@@ -173,16 +175,16 @@ function Select-WTSPopupIndex {
 }
 
 function Get-WTSModuleVersion {
-    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.0' }
+    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.1' }
 }
 
-function Show-WTSAbout {
+function WTS-About {
     [CmdletBinding()] param()
     if (-not $script:WTS.Ui) { if (-not (Start-WTSUi)) { return } }
     Send-WTSUi 'ActAbout'
 }
 
-function Show-WTSSettingsWindow {
+function WTS-Settings {
     [CmdletBinding()] param()
     if (-not $script:WTS.Ui) { if (-not (Start-WTSUi)) { return } }
     Send-WTSUi 'ActSettings'
