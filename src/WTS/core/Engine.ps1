@@ -16,7 +16,7 @@ $script:WTS = @{
     LastSettingsCheck = [DateTime]::MinValue
     Ui = $null; Visible = $false
     Items = @(); Index = 0
-    Chords = @()
+    Chords = @(); Paused = $false
 }
 
 function Sync-WTSSettings {
@@ -96,9 +96,25 @@ function Update-WTSPopup {
     Show-WTSPopup -Items $items -Index 0 -Anchor $anchor
 }
 
+function Test-WTSPaused {
+    # The eye button in the popup pauses automatic suggestions (Ctrl+Space still works).
+    $ui = $script:WTS.Ui
+    if ($ui -and $ui.Sync.Ready) { $script:WTS.Paused = [bool]$ui.Sync.Paused }
+    [bool]$script:WTS.Paused
+}
+
 function Test-WTSPopupOpen {
     $ui = $script:WTS.Ui
-    [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
+    $open = [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
+    if ($open) {
+        # An item clicked with the mouse in the popup becomes the selected item.
+        $ci = $ui.Sync.ClickIndex
+        if ($null -ne $ci -and [int]$ci -ge 0) {
+            if ([int]$ci -lt $script:WTS.Items.Count) { $script:WTS.Index = [int]$ci }
+            $ui.Sync.ClickIndex = -1
+        }
+    }
+    $open
 }
 
 function Move-WTSSelection {
@@ -135,7 +151,7 @@ function Invoke-WTSChar {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([string]$Key.KeyChar)
     try {
-        if ($script:WTS.Settings.autoTrigger -or $script:WTS.Visible) { Update-WTSPopup -ColDelta 1 }
+        if (($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused)) -or $script:WTS.Visible) { Update-WTSPopup -ColDelta 1 }
     } catch { Write-WTSLog "Char: $_ $($_.ScriptStackTrace)" }
 }
 
@@ -148,7 +164,7 @@ function Invoke-WTSBackspace {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar($Key, $Arg)
     try {
-        if ($script:WTS.Visible -or $script:WTS.Settings.autoTrigger) { Update-WTSPopup -ColDelta -1 }
+        if ($script:WTS.Visible -or ($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused))) { Update-WTSPopup -ColDelta -1 }
     } catch { Write-WTSLog "Backspace: $_" }
 }
 
@@ -297,6 +313,7 @@ function Get-WTSStatus {
         PopupTheme   = $script:WTS.Settings.popupTheme
         Icons        = $script:WTS.Settings.icons
         TerminalFont = $script:WTS.FontFace
+        Paused       = $script:WTS.Paused
         UiRunning    = [bool]($script:WTS.Ui -and $script:WTS.Ui.Sync.Ready)
         UiError      = if ($script:WTS.Ui) { $script:WTS.Ui.Sync.Error } else { $null }
         PopupVisible = $script:WTS.Visible

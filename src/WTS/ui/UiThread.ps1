@@ -8,6 +8,7 @@
 # shell runspace.
 #------------------------------------------------------------------------------
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+Add-Type -AssemblyName System.Windows.Forms
 . (Join-Path $sync.ModuleRoot 'ui\SettingsWindow.ps1')
 . (Join-Path $sync.ModuleRoot 'ui\AboutWindow.ps1')
 
@@ -90,10 +91,26 @@ $showDetails = [bool]$s.showDetailsPanel
 $width = [int]$s.position.width
 if (-not $showDetails) { $width = [int]($width * 0.62) }
 $lbMax = [Math]::Max(80, [int]$s.position.maxHeight - 32)
+# Everything in the popup scales with the font size (13 = the design size).
+$fs = [double]$s.fontSize
+if ($fs -lt 8 -or $fs -gt 32) { $fs = 13 }
+$zf = $fs / 13.0
+$global:wtasFs = $fs
+$global:wtasZoom = $zf
+$global:wtasBaseWidth = $width
+$global:wtasBaseLb = $lbMax
+$width = [int][Math]::Round($width * $zf)
+$lbMax = [int][Math]::Round($lbMax * $zf)
+$hintSize = [Math]::Round([Math]::Max(8, $fs * 0.8), 1)
+$gripVis = if ($s.resizable) { 'Visible' } else { 'Collapsed' }
+$splitVis = if ($s.resizable -and $showDetails) { 'Visible' } else { 'Collapsed' }
+$detMin = if ($showDetails) { 80 } else { 0 }
+$global:wtasShowDetails = $showDetails
 $detailVis = if ($showDetails) { 'Visible' } else { 'Collapsed' }
 $detailCol = if ($showDetails) { '0.85*' } else { '0' }
 $gear = [string][char]0x2699
-$infoGlyph = [string][char]0x24D8
+$ico = [int][Math]::Round($fs * 1.35)
+$mutedHex = [string]$c.muted
 $modeKey = if ($s.popupTheme -ieq 'light') { 'light' } else { 'dark' }
 $global:wtasMode = $modeKey
 $global:wtasSun = [string][char]0x2600
@@ -107,7 +124,7 @@ $xaml = @"
  Width="$width" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize"
  ShowInTaskbar="False" Topmost="True" ShowActivated="False" Focusable="False"
  AllowsTransparency="True" Background="Transparent"
- FontFamily="$($s.fontFamily)" FontSize="$($s.fontSize)">
+ FontFamily="$($s.fontFamily)" FontSize="$fs">
  <Window.Resources>
   <SolidColorBrush x:Key="SelBrush" Color="$($c.itemSelectedBackground)"/>
   <Style TargetType="ListBoxItem">
@@ -130,32 +147,70 @@ $xaml = @"
  </Window.Resources>
  <Border x:Name="RootBorder" Background="$($c.panelBackground)" BorderBrush="$($c.panelBorder)" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
   <Grid>
-   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="24"/></Grid.RowDefinitions>
-   <Grid Grid.Row="0">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="$detailCol"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid x:Name="Body" Grid.Row="0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="80"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="$detailCol" MinWidth="$detMin"/></Grid.ColumnDefinitions>
     <ListBox x:Name="Items" Grid.Column="0" Background="Transparent" Foreground="$($c.text)" BorderThickness="0"
-     Padding="4" Focusable="False" IsHitTestVisible="False" MaxHeight="$lbMax"
+     Padding="4" Focusable="False" MaxHeight="$lbMax"
      ScrollViewer.VerticalScrollBarVisibility="Hidden" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
-    <Border x:Name="DetailPanel" Grid.Column="1" Background="$($c.detailBackground)" Padding="10,8" Visibility="$detailVis" MaxHeight="$lbMax" ClipToBounds="True">
-     <StackPanel>
-      <TextBlock x:Name="DetailTitle" Foreground="$($c.detailTitle)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
-      <TextBlock x:Name="Detail" Foreground="$($c.detailText)" TextWrapping="Wrap" FontSize="12"/>
-     </StackPanel>
+    <GridSplitter x:Name="Splitter" Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+     ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" ShowsPreview="False" Background="#01000000" Cursor="SizeWE"
+     Visibility="$splitVis" ToolTip="Drag to resize the list and the description; double-click to reset"/>
+    <Border x:Name="DetailPanel" Grid.Column="2" Background="$($c.detailBackground)" Padding="10,8" Visibility="$detailVis" MaxHeight="$lbMax" ClipToBounds="True">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <TextBlock x:Name="DetailTitle" Grid.Row="0" Foreground="$($c.detailTitle)" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <TextBox x:Name="Detail" Grid.Row="1" IsReadOnly="True" IsReadOnlyCaretVisible="False" BorderThickness="0" Padding="0"
+       Background="Transparent" Foreground="$($c.detailText)" FontFamily="$($s.fontFamily)" FontSize="$fs" TextWrapping="Wrap"
+       VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" ContextMenu="{x:Null}"
+       SelectionBrush="Transparent" SelectionOpacity="0"
+       ToolTip="Wheel scrolls. Drag to select text; right-click copies the selection (or everything)."/>
+      <Canvas x:Name="SelCanvas" Grid.Row="1" IsHitTestVisible="False" ClipToBounds="True"/>
+     </Grid>
     </Border>
    </Grid>
-   <Border x:Name="FooterBorder" Grid.Row="1" Background="$($c.footerBackground)" Padding="8,0">
+   <Border x:Name="FooterBorder" Grid.Row="1" Background="$($c.footerBackground)" Padding="8,2" MinHeight="24">
     <DockPanel>
-     <Button x:Name="Gear" Content="$gear" DockPanel.Dock="Right" Width="22" Height="20" Padding="0" FontSize="12"
+     <Button x:Name="Gear" Content="$gear" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
       Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Settings"/>
-     <Button x:Name="ModeBtn" Content="$modeGlyph" DockPanel.Dock="Right" Width="22" Height="20" Padding="0" FontSize="12"
+     <Button x:Name="ModeBtn" Content="$modeGlyph" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
       FontFamily="Segoe UI Symbol" Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand"
       Visibility="$modeVis" ToolTip="Switch dark / light popup"/>
-     <Button x:Name="AboutBtn" Content="$infoGlyph" DockPanel.Dock="Right" Width="22" Height="20" Padding="0" FontSize="12"
-      FontFamily="Segoe UI Symbol" Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand"
-      ToolTip="About WTS: version, author, license"/>
-     <TextBlock x:Name="Hint" Text="Up/Down navigate   Enter/Tab insert   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="10.5" VerticalAlignment="Center"/>
+     <Button x:Name="AboutBtn" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0"
+      Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="About WTS: version, author, license">
+      <Viewbox x:Name="AboutIcon" Width="$ico" Height="$ico"><Canvas Width="16" Height="16">
+       <Ellipse x:Name="AboutC" Width="14" Height="14" Canvas.Left="1" Canvas.Top="1" Stroke="$mutedHex" StrokeThickness="1.3"/>
+       <TextBlock x:Name="AboutI" Text="i" Canvas.Left="6.6" Canvas.Top="0.6" FontSize="12" FontWeight="Bold" FontFamily="Segoe UI" Foreground="$mutedHex"/>
+      </Canvas></Viewbox>
+     </Button>
+     <Button x:Name="HelpBtn" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0"
+      Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Help: open the manual on GitHub">
+      <Viewbox x:Name="HelpIcon" Width="$ico" Height="$ico"><Canvas Width="16" Height="16">
+       <Ellipse x:Name="HelpC" Width="14" Height="14" Canvas.Left="1" Canvas.Top="1" Stroke="$mutedHex" StrokeThickness="1.3"/>
+       <TextBlock x:Name="HelpQ" Text="?" Canvas.Left="5.2" Canvas.Top="0.6" FontSize="12" FontWeight="Bold" FontFamily="Segoe UI" Foreground="$mutedHex"/>
+      </Canvas></Viewbox>
+     </Button>
+     <Button x:Name="ToggleBtn" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0"
+      Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Suggestions on: click to pause while typing">
+      <Viewbox x:Name="EyeIcon" Width="$ico" Height="$ico"><Canvas Width="16" Height="16">
+       <Path x:Name="EyeP" Data="M1,8 Q8,0.5 15,8 Q8,15.5 1,8 Z" Stroke="$mutedHex" StrokeThickness="1.3" Fill="Transparent"/>
+       <Ellipse x:Name="EyeD" Width="4.6" Height="4.6" Canvas.Left="5.7" Canvas.Top="5.7" Fill="$mutedHex"/>
+       <Line x:Name="EyeX" X1="2" Y1="14.5" X2="14" Y2="1.5" Stroke="$mutedHex" StrokeThickness="1.7" Visibility="Collapsed"/>
+      </Canvas></Viewbox>
+     </Button>
+     <TextBlock x:Name="Hint" Text="Up/Down navigate   Enter/Tab insert   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="$hintSize" VerticalAlignment="Center"/>
     </DockPanel>
    </Border>
+   <Grid x:Name="Grips" Grid.Row="0" Grid.RowSpan="2" Visibility="$gripVis">
+    <Border x:Name="GripL" Tag="L" HorizontalAlignment="Left" VerticalAlignment="Stretch" Width="5" Margin="0,9" Background="#01000000" Cursor="SizeWE"/>
+    <Border x:Name="GripR" Tag="R" HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="5" Margin="0,9" Background="#01000000" Cursor="SizeWE"/>
+    <Border x:Name="GripT" Tag="T" VerticalAlignment="Top" HorizontalAlignment="Stretch" Height="5" Margin="9,0" Background="#01000000" Cursor="SizeNS"/>
+    <Border x:Name="GripB" Tag="B" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Height="5" Margin="9,0" Background="#01000000" Cursor="SizeNS"/>
+    <Border x:Name="GripTL" Tag="TL" HorizontalAlignment="Left" VerticalAlignment="Top" Width="9" Height="9" Background="#01000000" Cursor="SizeNWSE"/>
+    <Border x:Name="GripTR" Tag="TR" HorizontalAlignment="Right" VerticalAlignment="Top" Width="9" Height="9" Background="#01000000" Cursor="SizeNESW"/>
+    <Border x:Name="GripBL" Tag="BL" HorizontalAlignment="Left" VerticalAlignment="Bottom" Width="9" Height="9" Background="#01000000" Cursor="SizeNESW"/>
+    <Border x:Name="GripBR" Tag="BR" HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="9" Height="9" Background="#01000000" Cursor="SizeNWSE"/>
+   </Grid>
   </Grid>
  </Border>
 </Window>
@@ -179,12 +234,33 @@ function global:Update-WTSDetail {
     $t = $sel.Tag
     $global:wtasDetailTitle.Text = "$($t.Kind)  -  $($t.Display)"
     $tip = [string]$t.Tooltip
-    if ($tip.Length -gt 500) { $tip = $tip.Substring(0, 500) + '...' }
+    if ($tip.Length -gt 20000) { $tip = $tip.Substring(0, 20000) + '...' }
     $global:wtasDetail.Text = $tip
+    $global:wtasDetail.ScrollToHome()
 }
 
 $global:wtasWin.FindName('Gear').Add_Click({ Show-WTSSettingsUi })
 $global:wtasWin.FindName('AboutBtn').Add_Click({ Show-WTSAboutUi })
+$global:wtasWin.FindName('HelpBtn').Add_Click({
+    try { Start-Process 'https://github.com/osdenprog/WTS/blob/main/docs/MANUAL.md' } catch { }
+})
+
+# Eye button (like the VS Code terminal suggest toggle): pause / resume suggestions while typing.
+# Paused = no automatic popup; Ctrl+Space still opens it. The shell side reads $sync.Paused.
+function global:Set-WTSEyeState {
+    try {
+        $w = $global:wtasWin
+        $paused = [bool]$sync.Paused
+        $w.FindName('EyeX').Visibility = if ($paused) { 'Visible' } else { 'Collapsed' }
+        $w.FindName('EyeD').Opacity = if ($paused) { 0.45 } else { 1.0 }
+        $w.FindName('ToggleBtn').ToolTip = if ($paused) { 'Suggestions paused: click to turn them on (Ctrl+Space still opens this popup)' } else { 'Suggestions on: click to pause while typing' }
+    } catch { }
+}
+$global:wtasWin.FindName('ToggleBtn').Add_Click({
+    $sync.Paused = -not [bool]$sync.Paused
+    Set-WTSEyeState
+})
+Set-WTSEyeState
 
 function global:Set-WTSMode {
     param([string]$Mode)
@@ -200,12 +276,17 @@ function global:Set-WTSMode {
     $w.FindName('FooterBorder').Background = ConvertTo-WTSBrush $p.footerBackground
     $w.FindName('Hint').Foreground = ConvertTo-WTSBrush $p.muted
     $w.FindName('Gear').Foreground = ConvertTo-WTSBrush $p.muted
-    $w.FindName('AboutBtn').Foreground = ConvertTo-WTSBrush $p.muted
+    $mutedBrush = ConvertTo-WTSBrush $p.muted
+    foreach ($n in 'AboutC', 'HelpC', 'EyeP', 'EyeX') { $w.FindName($n).Stroke = $mutedBrush }
+    foreach ($n in 'AboutI', 'HelpQ') { $w.FindName($n).Foreground = $mutedBrush }
+    $w.FindName('EyeD').Fill = $mutedBrush
     $mb = $w.FindName('ModeBtn')
     $mb.Foreground = ConvertTo-WTSBrush $p.muted
     $mb.Content = if ($Mode -eq 'light') { $global:wtasSun } else { $global:wtasMoon }
     $global:wtasDetailTitle.Foreground = ConvertTo-WTSBrush $p.detailTitle
     $global:wtasDetail.Foreground = ConvertTo-WTSBrush $p.detailText
+    $global:wtasSelBrush = New-WTSSelBrush $p.accent
+    Update-WTSSelectionOverlay
     $global:wtasList.Foreground = ConvertTo-WTSBrush $p.text
     $global:wtasBrushText = ConvertTo-WTSBrush $p.text
     $global:wtasBrushAccent = ConvertTo-WTSBrush $p.accent
@@ -215,6 +296,341 @@ function global:Set-WTSMode {
         $sp.Children[1].Foreground = $global:wtasBrushText
     }
 }
+
+function global:Save-WTSPopupSetting {
+    param([string]$Name, $Value)
+    try {
+        $obj = $sync.BaseJson | ConvertFrom-Json
+        $obj | Add-Member -NotePropertyName $Name -NotePropertyValue $Value -Force
+        $sync.BaseJson = $obj | ConvertTo-Json -Depth 6
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sync.SettingsPath) | Out-Null
+        $sync.BaseJson | Set-Content -LiteralPath $sync.SettingsPath -Encoding UTF8
+        $sync.Settings[$Name] = $Value
+    } catch { $sync.Error = "Save $Name failed: $($_.Exception.Message)" }
+}
+
+# Zoom: resize the whole popup (list, details, footer, width) from one font size.
+function global:Set-WTSZoom {
+    param([double]$Size)
+    $Size = [Math]::Min(32, [Math]::Max(8, $Size))
+    $w = $global:wtasWin
+    $z = $Size / 13.0
+    $global:wtasFs = $Size
+    $global:wtasZoom = $z
+    $w.FontSize = $Size
+    if (-not $global:wtasManual) {
+        $w.Width = [Math]::Round($global:wtasBaseWidth * $z)
+        $lb = [Math]::Round($global:wtasBaseLb * $z)
+        $global:wtasList.MaxHeight = $lb
+        $w.FindName('DetailPanel').MaxHeight = $lb
+    }
+    $w.FindName('Hint').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
+    foreach ($n in 'Gear', 'ModeBtn', 'Detail') { $w.FindName($n).FontSize = $Size }
+    $icoSize = [Math]::Round($Size * 1.35)
+    foreach ($n in 'AboutIcon', 'HelpIcon', 'EyeIcon') { $w.FindName($n).Width = $icoSize; $w.FindName($n).Height = $icoSize }
+    $baseW = if ($global:wtasUseIcons) { 24 } else { 18 }
+    foreach ($lbi in $global:wtasList.Items) { $lbi.Content.Children[0].Width = [Math]::Round($baseW * $z) }
+    $w.UpdateLayout()
+    Update-WTSSelectionOverlay
+    # Keep the popup attached to the cursor line (it grows downward, or upward when shown above the line).
+    $a = $global:wtasAnchor
+    if ($a -and $w.IsVisible) {
+        $r = New-Object WTSNative+RECT
+        [void][WTSNative]::GetWindowRect($global:wtasHwnd, [ref]$r)
+        $pw = $r.Right - $r.Left; $ph = $r.Bottom - $r.Top
+        $y = if ($a.Above) { $a.RowTop - $ph - 2 } else { $a.RowBottom }
+        if (-not $a.Above -and ($y + $ph -gt $a.WorkBottom)) { $y = $a.RowTop - $ph - 2; $a.Above = $true }
+        if ($y -lt $a.WorkTop) { $y = $a.WorkTop }
+        $x = $a.X
+        if ($x + $pw -gt $a.WorkRight) { $x = $a.WorkRight - $pw }
+        if ($x -lt $a.WorkLeft) { $x = $a.WorkLeft }
+        [void][WTSNative]::SetWindowPos($global:wtasHwnd, [IntPtr](-1), [int]$x, [int]$y, 0, 0, 0x0001 -bor 0x0010 -bor 0x0040)
+        $a.X = $x
+        if ($global:wtasRef) { $global:wtasRef.X = [int]$x; $global:wtasRef.Y = [int]$y }
+    }
+}
+
+function global:Get-WTSScrollViewer {
+    param($Element)
+    if ($Element -is [System.Windows.Controls.ScrollViewer]) { return $Element }
+    $n = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($Element)
+    for ($i = 0; $i -lt $n; $i++) {
+        $r = Get-WTSScrollViewer ([System.Windows.Media.VisualTreeHelper]::GetChild($Element, $i))
+        if ($r) { return $r }
+    }
+    return $null
+}
+
+# --- Popup size: automatic, or a user size (resizable option) kept in settings 'popupSize' --------------
+$global:wtasManual = $false
+function global:Set-WTSPopupSize {
+    $w = $global:wtasWin
+    $ps = $sync.Settings.popupSize
+    $manual = [bool]($sync.Settings.resizable -and $ps -and [int]$ps.width -gt 0 -and [int]$ps.height -gt 0)
+    $global:wtasManual = $manual
+    $w.FindName('Grips').Visibility = if ($sync.Settings.resizable) { 'Visible' } else { 'Collapsed' }
+    $w.FindName('Splitter').Visibility = if ($sync.Settings.resizable -and $global:wtasShowDetails) { 'Visible' } else { 'Collapsed' }
+    if ($global:wtasShowDetails) {
+        $cols = $w.FindName('Body').ColumnDefinitions
+        $r = 0.0
+        try { $r = [double]$sync.Settings.detailSplit } catch { }
+        if ($sync.Settings.resizable -and $r -gt 0.15 -and $r -lt 0.85) {
+            $cols[0].Width = New-Object System.Windows.GridLength($r, [System.Windows.GridUnitType]::Star)
+            $cols[2].Width = New-Object System.Windows.GridLength((1.0 - $r), [System.Windows.GridUnitType]::Star)
+        } else {
+            $cols[0].Width = New-Object System.Windows.GridLength(1.0, [System.Windows.GridUnitType]::Star)
+            $cols[2].Width = New-Object System.Windows.GridLength(0.85, [System.Windows.GridUnitType]::Star)
+        }
+    }
+    if ($manual) {
+        $w.SizeToContent = 'Manual'
+        $w.Width = [double]$ps.width; $w.Height = [double]$ps.height
+        $global:wtasList.MaxHeight = [double]::PositiveInfinity
+        $w.FindName('DetailPanel').MaxHeight = [double]::PositiveInfinity
+    } else {
+        $w.SizeToContent = 'Height'
+        $z = $global:wtasZoom
+        $w.Width = [Math]::Round($global:wtasBaseWidth * $z)
+        $lb = [Math]::Round($global:wtasBaseLb * $z)
+        $global:wtasList.MaxHeight = $lb
+        $w.FindName('DetailPanel').MaxHeight = $lb
+    }
+}
+
+# Splitter between the list and the description (resizable option): remember the ratio.
+$global:wtasWin.FindName('Splitter').Add_DragCompleted({
+    try {
+        $cols = $global:wtasWin.FindName('Body').ColumnDefinitions
+        $a = $cols[0].ActualWidth; $d = $cols[2].ActualWidth
+        if (($a + $d) -gt 0) { Save-WTSPopupSetting 'detailSplit' ([Math]::Round($a / ($a + $d), 3)) }
+    } catch { }
+})
+$global:wtasWin.FindName('Splitter').Add_MouseDoubleClick({
+    try { Save-WTSPopupSetting 'detailSplit' 0; Set-WTSPopupSize } catch { }
+})
+
+$global:wtasRs = $null
+foreach ($gn in 'GripL', 'GripR', 'GripT', 'GripB', 'GripTL', 'GripTR', 'GripBL', 'GripBR') {
+    $g = $global:wtasWin.FindName($gn)
+    $g.Add_PreviewMouseLeftButtonDown({
+        param($sender, $e)
+        try {
+            $w = $global:wtasWin
+            if ($e.ClickCount -ge 2) {            # double-click an edge: back to automatic size
+                Save-WTSPopupSetting 'popupSize' @{ width = 0; height = 0 }
+                Set-WTSPopupSize
+                $e.Handled = $true; return
+            }
+            $w.SizeToContent = 'Manual'
+            $w.Width = $w.ActualWidth; $w.Height = $w.ActualHeight
+            $global:wtasList.MaxHeight = [double]::PositiveInfinity
+            $w.FindName('DetailPanel').MaxHeight = [double]::PositiveInfinity
+            $r = New-Object WTSNative+RECT
+            [void][WTSNative]::GetWindowRect($global:wtasHwnd, [ref]$r)
+            $p = [System.Windows.Forms.Cursor]::Position
+            $global:wtasRs = @{ Edge = [string]$sender.Tag; L = $r.Left; T = $r.Top; R = $r.Right; B = $r.Bottom; PX = $p.X; PY = $p.Y }
+            [void]$sender.CaptureMouse()
+            $e.Handled = $true
+        } catch { }
+    })
+    $g.Add_PreviewMouseMove({
+        param($sender, $e)
+        try {
+            $rs = $global:wtasRs
+            if (-not $rs -or -not $sender.IsMouseCaptured) { return }
+            $p = [System.Windows.Forms.Cursor]::Position
+            $dx = $p.X - $rs.PX; $dy = $p.Y - $rs.PY
+            $L = $rs.L; $T = $rs.T; $R = $rs.R; $B = $rs.B
+            $edge = $rs.Edge
+            if ($edge.Contains('L')) { $L += $dx }
+            if ($edge.Contains('R')) { $R += $dx }
+            if ($edge.Contains('T')) { $T += $dy }
+            if ($edge.Contains('B')) { $B += $dy }
+            $minW = 260; $minH = 110
+            if ($R - $L -lt $minW) { if ($edge.Contains('L')) { $L = $R - $minW } else { $R = $L + $minW } }
+            if ($B - $T -lt $minH) { if ($edge.Contains('T')) { $T = $B - $minH } else { $B = $T + $minH } }
+            # HWND_TOPMOST; SWP_NOACTIVATE | SWP_SHOWWINDOW
+            [void][WTSNative]::SetWindowPos($global:wtasHwnd, [IntPtr](-1), [int]$L, [int]$T, [int]($R - $L), [int]($B - $T), 0x0010 -bor 0x0040)
+            $rs.CL = $L; $rs.CT = $T
+            $e.Handled = $true
+        } catch { }
+    })
+    $g.Add_PreviewMouseLeftButtonUp({
+        param($sender, $e)
+        try {
+            $sender.ReleaseMouseCapture()
+            $rs = $global:wtasRs
+            $global:wtasRs = $null
+            if (-not $rs -or $null -eq $rs.CL) { return }
+            $w = $global:wtasWin
+            $wd = [int][Math]::Round($w.ActualWidth); $ht = [int][Math]::Round($w.ActualHeight)
+            $w.Width = $wd; $w.Height = $ht
+            $global:wtasManual = $true
+            if ($global:wtasRef) { $global:wtasRef.X = [int]$rs.CL; $global:wtasRef.Y = [int]$rs.CT }
+            if ($global:wtasAnchor) { $global:wtasAnchor.X = [int]$rs.CL }
+            Save-WTSPopupSetting 'popupSize' @{ width = $wd; height = $ht }
+            $e.Handled = $true
+        } catch { }
+    })
+}
+
+# Click an item in the list to select it (the description follows); double-click inserts it.
+$global:wtasList.Add_PreviewMouseLeftButtonDown({
+    param($sender, $e)
+    try {
+        $o = $e.OriginalSource
+        while ($o -and -not ($o -is [System.Windows.Controls.ListBoxItem])) {
+            if ($o -is [System.Windows.Media.Visual]) { $o = [System.Windows.Media.VisualTreeHelper]::GetParent($o) }
+            else { $o = $null }
+        }
+        if (-not $o) { return }
+        $sender.SelectedItem = $o
+        $sync.ClickIndex = [int]$sender.SelectedIndex
+        Update-WTSDetail
+        if ($e.ClickCount -ge 2) { [System.Windows.Forms.SendKeys]::SendWait('{TAB}') }
+        $e.Handled = $true
+    } catch { }
+})
+
+# Text selection in the description: done by hand because the popup never takes keyboard focus.
+# WPF does not paint the selection of an unfocused text box reliably, so the highlight is drawn on
+# a canvas over the text (one rectangle per visible line).
+$global:wtasSelCanvas = $global:wtasWin.FindName('SelCanvas')
+function global:New-WTSSelBrush {
+    param([string]$Hex)
+    $b = $global:wtasConv.ConvertFromString($Hex).Clone()
+    $b.Opacity = 0.45
+    $b
+}
+$global:wtasSelBrush = New-WTSSelBrush $c.accent
+function global:Update-WTSSelectionOverlay {
+    try {
+        $tb = $global:wtasDetail; $cv = $global:wtasSelCanvas
+        $cv.Children.Clear()
+        if ($tb.SelectionLength -le 0) { return }
+        $txt = [string]$tb.Text
+        $s0 = $tb.SelectionStart; $e0 = $s0 + $tb.SelectionLength
+        $first = $tb.GetFirstVisibleLineIndex(); $last = $tb.GetLastVisibleLineIndex()
+        if ($first -lt 0 -or $last -lt $first) { return }
+        for ($ln = $first; $ln -le $last; $ln++) {
+            $ls = $tb.GetCharacterIndexFromLineIndex($ln)
+            $ll = $tb.GetLineLength($ln)
+            $a = [Math]::Max($s0, $ls); $b = [Math]::Min($e0, $ls + $ll)
+            while ($b -gt $a -and ($txt[$b - 1] -eq [char]13 -or $txt[$b - 1] -eq [char]10)) { $b-- }
+            if ($b -le $a) { continue }
+            $r1 = $tb.GetRectFromCharacterIndex($a, $false)
+            $r2 = $tb.GetRectFromCharacterIndex($b - 1, $true)
+            if ($r1.IsEmpty -or $r2.IsEmpty) { continue }
+            $rect = New-Object System.Windows.Shapes.Rectangle
+            $rect.Width = [Math]::Max(2, [Math]::Max($r2.Left, $r2.Right) - $r1.Left)
+            $rect.Height = $r1.Height
+            $rect.Fill = $global:wtasSelBrush
+            [System.Windows.Controls.Canvas]::SetLeft($rect, $r1.Left)
+            [System.Windows.Controls.Canvas]::SetTop($rect, $r1.Top)
+            [void]$cv.Children.Add($rect)
+        }
+    } catch { }
+}
+$global:wtasDetail.Add_SelectionChanged({ Update-WTSSelectionOverlay })
+$global:wtasDetail.Add_SizeChanged({ Update-WTSSelectionOverlay })
+$global:wtasDetail.AddHandler([System.Windows.Controls.ScrollViewer]::ScrollChangedEvent,
+    [System.Windows.Controls.ScrollChangedEventHandler]{ param($sender, $e) Update-WTSSelectionOverlay })
+$global:wtasSelAnchor = -1
+$global:wtasDetail.Add_PreviewMouseLeftButtonDown({
+    param($sender, $e)
+    try {
+        $txt = [string]$sender.Text
+        if ($txt.Length -eq 0) { return }
+        $idx = $sender.GetCharacterIndexFromPoint($e.GetPosition($sender), $true)
+        if ($idx -lt 0) { $idx = 0 }
+        if ($idx -ge $txt.Length) { $idx = $txt.Length - 1 }
+        if ($e.ClickCount -ge 3) { $sender.SelectAll() }
+        elseif ($e.ClickCount -eq 2) {
+            $a = $idx; $b = $idx
+            while ($a -gt 0 -and $txt[$a - 1] -match '\S') { $a-- }
+            while ($b -lt $txt.Length -and $txt[$b] -match '\S') { $b++ }
+            $sender.Select($a, $b - $a)
+        } else {
+            $global:wtasSelAnchor = $idx
+            $sender.Select($idx, 0)
+            [void]$sender.CaptureMouse()
+        }
+        $e.Handled = $true
+    } catch { }
+})
+$global:wtasDetail.Add_PreviewMouseMove({
+    param($sender, $e)
+    try {
+        if (-not $sender.IsMouseCaptured -or $global:wtasSelAnchor -lt 0 -or $e.LeftButton -ne 'Pressed') { return }
+        $len = $sender.Text.Length
+        if ($len -eq 0) { return }
+        $idx = $sender.GetCharacterIndexFromPoint($e.GetPosition($sender), $true)
+        if ($idx -lt 0) { return }
+        $a = $global:wtasSelAnchor
+        if ($idx -ge $a) { $sender.Select($a, [Math]::Min($len, $idx + 1) - $a) } else { $sender.Select($idx, $a - $idx) }
+    } catch { }
+})
+$global:wtasDetail.Add_PreviewMouseLeftButtonUp({
+    param($sender, $e)
+    try { $sender.ReleaseMouseCapture(); $global:wtasSelAnchor = -1 } catch { }
+})
+
+# Right-click on the description copies the selected text (or all of it). The keyboard stays in the
+# terminal, so Ctrl+C cannot be used inside the popup.
+$global:wtasHintText = $null
+$global:wtasCopyTimer = New-Object System.Windows.Threading.DispatcherTimer
+$global:wtasCopyTimer.Interval = [TimeSpan]::FromMilliseconds(1300)
+$global:wtasCopyTimer.Add_Tick({
+    $global:wtasCopyTimer.Stop()
+    if ($null -ne $global:wtasHintText) { $global:wtasWin.FindName('Hint').Text = $global:wtasHintText; $global:wtasHintText = $null }
+})
+$global:wtasDetail.Add_PreviewMouseRightButtonUp({
+    param($sender, $e)
+    try {
+        $txt = if ($sender.SelectedText.Length -gt 0) { $sender.SelectedText } else { $sender.Text }
+        if ($txt.Length -gt 0) {
+            try { [System.Windows.Clipboard]::SetText($txt) } catch { [System.Windows.Clipboard]::SetDataObject($txt, $true) }
+            $hint = $global:wtasWin.FindName('Hint')
+            if ($null -eq $global:wtasHintText) { $global:wtasHintText = $hint.Text }
+            $hint.Text = 'Copied to clipboard'
+            $global:wtasCopyTimer.Stop(); $global:wtasCopyTimer.Start()
+        }
+        $e.Handled = $true
+    } catch { }
+})
+
+# Hold Ctrl and scroll the mouse wheel over the popup to zoom (option zoomOnWheel).
+$global:wtasZoomTimer = New-Object System.Windows.Threading.DispatcherTimer
+$global:wtasZoomTimer.Interval = [TimeSpan]::FromMilliseconds(700)
+$global:wtasZoomTimer.Add_Tick({
+    $global:wtasZoomTimer.Stop()
+    Save-WTSPopupSetting 'fontSize' $global:wtasFs
+})
+$global:wtasWin.Add_PreviewMouseWheel({
+    param($sender, $e)
+    try {
+        $ctrl = (([int][System.Windows.Input.Keyboard]::Modifiers) -band 2) -ne 0
+        if ($ctrl) {
+            if (-not $sync.Settings.zoomOnWheel) { return }
+            $step = if ($e.Delta -gt 0) { 1 } else { -1 }
+            Set-WTSZoom ($global:wtasFs + $step)
+            $e.Handled = $true
+            $global:wtasZoomTimer.Stop(); $global:wtasZoomTimer.Start()
+            return
+        }
+        # Plain wheel over the suggestion list: scroll it (selection stays with the keyboard).
+        # Over the description the wheel scrolls the text box by itself.
+        $lst = $global:wtasList
+        $pt = $e.GetPosition($lst)
+        if ($pt.X -ge 0 -and $pt.Y -ge 0 -and $pt.X -le $lst.ActualWidth -and $pt.Y -le $lst.ActualHeight) {
+            $sv = Get-WTSScrollViewer $lst
+            if ($sv) {
+                for ($i = 0; $i -lt 2; $i++) { if ($e.Delta -gt 0) { $sv.LineUp() } else { $sv.LineDown() } }
+                $e.Handled = $true
+            }
+        }
+    } catch { }
+})
 
 function global:Save-WTSPopupTheme {
     param([string]$Mode)
@@ -241,9 +657,9 @@ $sync.ActShow = [Action[object]]{
         foreach ($it in $d.Items) {
             $k = New-Object System.Windows.Controls.TextBlock
             if ($global:wtasUseIcons) {
-                $k.Text = (Get-WTSNerdIcon $it.Kind $it.Display); $k.FontFamily = $global:wtasIconFont; $k.Width = 24
+                $k.Text = (Get-WTSNerdIcon $it.Kind $it.Display); $k.FontFamily = $global:wtasIconFont; $k.Width = [Math]::Round(24 * $global:wtasZoom)
             } else {
-                $k.Text = (Get-WTSGlyph $it.Kind); $k.Width = 18; $k.FontWeight = 'Bold'
+                $k.Text = (Get-WTSGlyph $it.Kind); $k.Width = [Math]::Round(18 * $global:wtasZoom); $k.FontWeight = 'Bold'
             }
             $k.Foreground = $global:wtasBrushAccent
             $t = New-Object System.Windows.Controls.TextBlock
@@ -256,6 +672,9 @@ $sync.ActShow = [Action[object]]{
             [void]$list.Items.Add($lbi)
         }
         if ($list.Items.Count -eq 0) { $global:wtasWin.Hide(); $sync.Hidden = $true; return }
+        $sync.ClickIndex = -1
+        Set-WTSPopupSize
+        Set-WTSEyeState
         $global:wtasWin.FindName('ModeBtn').Visibility = if ($d.ThemeOn) { 'Collapsed' } else { 'Visible' }
         $list.SelectedIndex = [Math]::Min([Math]::Max(0, [int]$d.Index), $list.Items.Count - 1)
         $list.ScrollIntoView($list.SelectedItem)
@@ -275,10 +694,13 @@ $sync.ActShow = [Action[object]]{
         $x = [int]$d.X; $y = [int]$d.RowBottom
         if ($x + $w -gt $mi.rcWork.Right) { $x = $mi.rcWork.Right - $w }
         if ($x -lt $mi.rcWork.Left) { $x = $mi.rcWork.Left }
-        if ($y + $h -gt $mi.rcWork.Bottom) { $y = [int]$d.RowTop - $h - 2 }
+        $above = $false
+        if ($y + $h -gt $mi.rcWork.Bottom) { $y = [int]$d.RowTop - $h - 2; $above = $true }
         if ($y -lt $mi.rcWork.Top) { $y = $mi.rcWork.Top }
         # HWND_TOPMOST(-1); SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW
         [void][WTSNative]::SetWindowPos($hwnd, [IntPtr](-1), $x, $y, 0, 0, 0x0001 -bor 0x0010 -bor 0x0040)
+        $global:wtasAnchor = @{ Above = $above; RowTop = [int]$d.RowTop; RowBottom = [int]$d.RowBottom; X = $x
+            WorkTop = $mi.rcWork.Top; WorkBottom = $mi.rcWork.Bottom; WorkLeft = $mi.rcWork.Left; WorkRight = $mi.rcWork.Right }
         $tr = New-Object WTSNative+RECT
         if ([WTSNative]::GetWindowRect([IntPtr][int64]$d.Hwnd, [ref]$tr)) {
             $global:wtasRef = @{ L = $tr.Left; T = $tr.Top; W = ($tr.Right - $tr.Left); H = ($tr.Bottom - $tr.Top); X = $x; Y = $y }

@@ -16,7 +16,8 @@ All completion logic stays in the shell runspace, inside key handlers (no timers
 | `providers/ProviderRegistry.ps1` | Provider registry + the PowerShell provider (`CommandCompletion.CompleteInput`) |
 | `providers/CmdProvider.ps1` | Optional CMD command provider (off by default) |
 | `ui/OverlayWindow.ps1` | Shell-side host: starts/stops the UI runspace, maps the console cursor to screen coordinates, sends Show/Hide/Select |
-| `ui/UiThread.ps1` | UI runspace: builds the popup, non-activating window styles, theme switching, gear and sun/moon buttons |
+| `ui/UiThread.ps1` | UI runspace: builds the popup, non-activating window styles, theme switching, footer buttons (eye pause toggle, help, about, gear, sun/moon); the eye state lives in `$sync.Paused` and is read by the shell side (`Test-WTSPaused`) |
+| `core/Cli.ps1` | `Invoke-WTS` / alias `WTS`: runs `Install-WTS.ps1` (`WTS --update`, `--version`, ...) |
 | `core/Engine.ps1` (also) | `Switch-WTS` / alias `Tog-WTS` toggle `Enable-WTS` / `Disable-WTS` |
 | `ui/AboutWindow.ps1` | About window: version (from `WTS.psd1` via `$sync.Version`), author, license summary |
 | `ui/SettingsWindow.ps1` | Settings window (runs on the UI thread, themed like the popup) |
@@ -56,13 +57,19 @@ Register-WTSProvider -Name 'MyProvider' -Enable -GetCompletions {
 ```
 Candidates are de-duplicated by `InsertText`, sorted by `Score` then provider order, and capped by `maxItems`.
 
-## Install script
-`Install.ps1` works from a local copy or via `irm ... | iex`: when no local module folder is found it downloads
-`https://github.com/osdenprog/WTS/archive/<ref>.zip`, copies `WTS` to `Documents\PowerShell\Modules`, optionally adds a marked
-profile block (`-Profile`), and can remove both (`-Uninstall`).
+## Install script (`Install-WTS.ps1`) and the `WTS` command
+`Install-WTS.ps1` is a command-line tool (options `--update`, `--install`, `--uninstall`, `--purge`, `--profile`, `--ref`, `--force`,
+`--quiet`, `--no-progress`, `-V/--version`, `-h/--help`; also `-name` and `/name`). It is wrapped in one function, parses
+`$args` itself (so `--option` works, and so does `irm ... | iex` with `$env:WTS_ARGS`), and sets `$LASTEXITCODE` instead of calling `exit`.
+Source: a local clone/release folder if present (unless `--ref` is given), otherwise it downloads
+`https://github.com/osdenprog/WTS/archive/<ref>.zip` with `HttpClient` (progress bar), extracts it with a zip-slip guard and copies the module to
+`Documents\PowerShell\Modules\WTS` (Windows PowerShell 5.1: `WindowsPowerShell\Modules\WTS`), after removing the old files.
+`--update` compares the installed `ModuleVersion` with the one in `raw.githubusercontent.com/.../src/WTS/WTS.psd1` first.
+With no option: run from a file (`$PSCommandPath` set) it shows the help, through `irm | iex` it installs or updates. A copy of the script is placed in the module folder; `core/Cli.ps1` exports `Invoke-WTS` with the alias `WTS`, which runs that copy
+(the module is auto-loaded when `WTS` is typed). Log file: `%TEMP%\WTS-install.log`.
 
 ## Windows installers
-Two installers exist; both are per-user, install to `%LOCALAPPDATA%\Programs\WTS`, show the license, optionally write the
+Three installers exist (Inno, .NET, NSIS); both are per-user, install to `%LOCALAPPDATA%\Programs\WTS`, show the license, optionally write the
 Windows Terminal profile fragment, and register an uninstall entry. Install only one.
 
 - `installer/Inno/WTS.iss`: Inno Setup 6 script. The fragment is written in `[Code]`; Inno creates the Apps & Features entry and
@@ -73,4 +80,8 @@ Windows Terminal profile fragment, and register an uninstall entry. Install only
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\WTS`. `/uninstall` copies itself to `%TEMP%` and runs `/uninstall-run`
   there (an exe cannot delete itself), which removes the folder, fragment and registry keys. Published self-contained, single file.
 
-`.github/workflows/release.yml` builds both on GitHub Actions for tags `v*`.
+- `installer/NSIS/WTS.nsi`: NSIS 3 script (Modern UI 2): license, components page (module required, Windows Terminal profile optional), directory page,
+  per-user install, Apps & Features entry in `HKCU`, uninstaller that offers to delete `%APPDATA%\WTS`; the profile fragment is written with `FileWrite`
+  (backslashes in the module path become `/` so no JSON escaping is needed).
+
+`.github/workflows/release.yml` builds all three on GitHub Actions for tags `v*`.

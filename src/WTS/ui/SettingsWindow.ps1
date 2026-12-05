@@ -30,6 +30,8 @@ function global:Show-WTSSettingsUi {
   <CheckBox x:Name="ChkTheme" Content="Use Windows Terminal theme (when off, a dark/light toggle appears in the popup)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkAuto" Content="Show suggestions while typing" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkDetails" Content="Show details panel" Foreground="$($c.text)" Margin="0,4"/>
+  <CheckBox x:Name="ChkResize" Content="Allow resizing the popup with the mouse (drag edges and corners; double-click an edge to reset)" Foreground="$($c.text)" Margin="0,4"/>
+  <CheckBox x:Name="ChkZoom" Content="Zoom the popup: Ctrl + mouse wheel over it changes the font size" Foreground="$($c.text)" Margin="0,4"/>
   <Grid Margin="0,8,0,0">
    <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Grid.RowDefinitions>
@@ -64,6 +66,8 @@ function global:Show-WTSSettingsUi {
     (& $f 'ChkAuto').IsChecked = [bool]$cur.autoTrigger
     (& $f 'ChkTheme').IsChecked = [bool]$cur.useTerminalTheme
     (& $f 'ChkDetails').IsChecked = [bool]$cur.showDetailsPanel
+    (& $f 'ChkZoom').IsChecked = [bool]$cur.zoomOnWheel
+    (& $f 'ChkResize').IsChecked = [bool]$cur.resizable
     (& $f 'TxtMin').Text = [string]$cur.minInputChars
     (& $f 'TxtMax').Text = [string]$cur.maxItems
     (& $f 'TxtFont').Text = [string]$cur.fontFamily
@@ -83,6 +87,8 @@ function global:Show-WTSSettingsUi {
             $cur.autoTrigger = [bool]$w.FindName('ChkAuto').IsChecked
             $cur.useTerminalTheme = [bool]$w.FindName('ChkTheme').IsChecked
             $cur.showDetailsPanel = [bool]$w.FindName('ChkDetails').IsChecked
+            $cur.zoomOnWheel = [bool]$w.FindName('ChkZoom').IsChecked
+            $cur.resizable = [bool]$w.FindName('ChkResize').IsChecked
             $cur.minInputChars = [int]$w.FindName('TxtMin').Text
             $cur.maxItems = [Math]::Max(1, [int]$w.FindName('TxtMax').Text)
             $cur.fontFamily = [string]$w.FindName('TxtFont').Text

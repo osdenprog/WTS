@@ -35,6 +35,10 @@ function Get-WTSDefaultSettings {
         onWindowMove     = 'follow'    # follow | hide
         fontFamily       = 'Cascadia Code, Consolas'
         fontSize         = 13
+        resizable        = $false     # allow resizing the popup with the mouse (edges and corners)
+        detailSplit      = 0          # list/description width ratio when resizable (0 = automatic)
+        popupSize        = @{ width = 0; height = 0 }   # remembered size when resizable (0 = automatic)
+        zoomOnWheel      = $true      # Ctrl + mouse wheel over the popup = zoom
         colors = (Get-WTSPalette 'dark')
         keyBindings = @{ open = 'Ctrl+Spacebar' }
         position = @{
