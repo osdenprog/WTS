@@ -24,7 +24,7 @@ function global:Get-WTSGlyph {
     switch ($Kind) {
         'Command' { 'C' } 'Parameter' { 'P' } 'Value' { 'V' } 'Variable' { '$' } 'File' { 'F' }
         'Folder' { 'D' } 'History' { 'H' } 'Method' { 'M' } 'Property' { 'p' } 'Type' { 'T' }
-        'Keyword' { 'K' } default { '.' }
+        'Keyword' { 'K' } 'Alias' { 'A' } 'Snippet' { 'S' } 'Branch' { 'B' } default { '.' }
     }
 }
 
@@ -63,6 +63,9 @@ function global:Get-WTSNerdIcon {
         'Type'      { $cp = 0xF1B2 }
         'Keyword'   { $cp = 0xF084 }
         'Value'     { $cp = 0xF111 }
+        'Alias'     { $cp = 0xF0C1 }
+        'Snippet'   { $cp = 0xF0C5 }
+        'Branch'    { $cp = 0xE725 }
         'File' {
             $ext = ''
             try { $ext = [IO.Path]::GetExtension($Name.Trim().Trim([char]34, [char]39)).ToLowerInvariant() } catch { }
@@ -171,6 +174,24 @@ $xaml = @"
    </Grid>
    <Border x:Name="FooterBorder" Grid.Row="1" Background="$($c.footerBackground)" Padding="8,2" MinHeight="24">
     <DockPanel>
+     <Border x:Name="TogGroup" DockPanel.Dock="Left" CornerRadius="4" Background="#18808080" Padding="2,0" Margin="0,0,12,0" VerticalAlignment="Center">
+      <StackPanel Orientation="Horizontal">
+       <Button x:Name="FBtn" MinWidth="20" MinHeight="20" Padding="2,0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+        ToolTip="Fuzzy match: click or press Ctrl+F to switch on / off">
+        <Viewbox x:Name="FIcon" Width="$ico" Height="$ico"><Canvas Width="16" Height="16">
+         <TextBlock x:Name="FTxt" Text="F" Canvas.Left="3.6" Canvas.Top="0.4" FontSize="13" FontWeight="Bold" FontFamily="Segoe UI" Foreground="$mutedHex" Opacity="0.6"/>
+         <Line x:Name="FX" X1="2" Y1="14.5" X2="14" Y2="1.5" Stroke="$mutedHex" StrokeThickness="1.7"/>
+        </Canvas></Viewbox>
+       </Button>
+       <Button x:Name="HBtn" MinWidth="20" MinHeight="20" Padding="2,0" Background="Transparent" BorderThickness="0" Cursor="Hand"
+        ToolTip="History: click or press Ctrl+H to switch on / off">
+        <Viewbox x:Name="HIcon" Width="$ico" Height="$ico"><Canvas Width="16" Height="16">
+         <TextBlock x:Name="HTxt" Text="H" Canvas.Left="2.8" Canvas.Top="0.4" FontSize="13" FontWeight="Bold" FontFamily="Segoe UI" Foreground="$mutedHex" Opacity="0.6"/>
+         <Line x:Name="HX" X1="2" Y1="14.5" X2="14" Y2="1.5" Stroke="$mutedHex" StrokeThickness="1.7"/>
+        </Canvas></Viewbox>
+       </Button>
+      </StackPanel>
+     </Border>
      <Button x:Name="Gear" Content="$gear" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
       Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Settings"/>
      <Button x:Name="ModeBtn" Content="$modeGlyph" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
@@ -198,7 +219,7 @@ $xaml = @"
        <Line x:Name="EyeX" X1="2" Y1="14.5" X2="14" Y2="1.5" Stroke="$mutedHex" StrokeThickness="1.7" Visibility="Collapsed"/>
       </Canvas></Viewbox>
      </Button>
-     <TextBlock x:Name="Hint" Text="Up/Down navigate   Enter/Tab insert   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="$hintSize" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Hint" Text="Up/Down   Enter/Tab insert   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="$hintSize" VerticalAlignment="Center"/>
     </DockPanel>
    </Border>
    <Grid x:Name="Grips" Grid.Row="0" Grid.RowSpan="2" Visibility="$gripVis">
@@ -262,6 +283,39 @@ $global:wtasWin.FindName('ToggleBtn').Add_Click({
 })
 Set-WTSEyeState
 
+# F / H buttons (left group of the footer): fuzzy match and history on/off. The click only records the wish in
+# $sync.WantFuzzy / WantHistory; the shell side applies it (Sync-WTSToggleRequests) at the next key or refresh.
+$global:wtasTog = @{ F = $false; H = $false }
+function global:Set-WTSToggleState {
+    try {
+        $w = $global:wtasWin
+        $acc = $global:wtasBrushAccent
+        $mut = $global:wtasBrushMuted
+        if (-not $mut) { $mut = $global:wtasBrushText }
+        $names = @{ F = 'Fuzzy match'; H = 'History' }
+        $keys = @{ F = 'Ctrl+F'; H = 'Ctrl+H' }
+        foreach ($n in 'F', 'H') {
+            $on = [bool]$global:wtasTog[$n]
+            $b = if ($on) { $acc } else { $mut }
+            $t = $w.FindName($n + 'Txt'); $x = $w.FindName($n + 'X')
+            $t.Foreground = $b; $x.Stroke = $b
+            $t.Opacity = if ($on) { 1.0 } else { 0.6 }
+            $x.Visibility = if ($on) { 'Collapsed' } else { 'Visible' }
+            $w.FindName($n + 'Btn').ToolTip = if ($on) { $names[$n] + ' is ON (asked on every key): click or press ' + $keys[$n] + ' to switch it off' } else { $names[$n] + ' is OFF: click or press ' + $keys[$n] + ' to switch it on (Ctrl+Space still includes it)' }
+        }
+    } catch { }
+}
+$global:wtasWin.FindName('FBtn').Add_Click({
+    $global:wtasTog['F'] = -not [bool]$global:wtasTog['F']
+    $sync.WantFuzzy = [bool]$global:wtasTog['F']
+    Set-WTSToggleState
+})
+$global:wtasWin.FindName('HBtn').Add_Click({
+    $global:wtasTog['H'] = -not [bool]$global:wtasTog['H']
+    $sync.WantHistory = [bool]$global:wtasTog['H']
+    Set-WTSToggleState
+})
+
 function global:Set-WTSMode {
     param([string]$Mode)
     $p = $sync.Palettes[$Mode]
@@ -290,6 +344,8 @@ function global:Set-WTSMode {
     $global:wtasList.Foreground = ConvertTo-WTSBrush $p.text
     $global:wtasBrushText = ConvertTo-WTSBrush $p.text
     $global:wtasBrushAccent = ConvertTo-WTSBrush $p.accent
+    $global:wtasBrushMuted = $mutedBrush
+    Set-WTSToggleState
     foreach ($lbi in $global:wtasList.Items) {
         $sp = $lbi.Content
         $sp.Children[0].Foreground = $global:wtasBrushAccent
@@ -327,7 +383,7 @@ function global:Set-WTSZoom {
     $w.FindName('Hint').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
     foreach ($n in 'Gear', 'ModeBtn', 'Detail') { $w.FindName($n).FontSize = $Size }
     $icoSize = [Math]::Round($Size * 1.35)
-    foreach ($n in 'AboutIcon', 'HelpIcon', 'EyeIcon') { $w.FindName($n).Width = $icoSize; $w.FindName($n).Height = $icoSize }
+    foreach ($n in 'AboutIcon', 'HelpIcon', 'EyeIcon', 'FIcon', 'HIcon') { $w.FindName($n).Width = $icoSize; $w.FindName($n).Height = $icoSize }
     $baseW = if ($global:wtasUseIcons) { 24 } else { 18 }
     foreach ($lbi in $global:wtasList.Items) { $lbi.Content.Children[0].Width = [Math]::Round($baseW * $z) }
     $w.UpdateLayout()
@@ -663,7 +719,25 @@ $sync.ActShow = [Action[object]]{
             }
             $k.Foreground = $global:wtasBrushAccent
             $t = New-Object System.Windows.Controls.TextBlock
-            $t.Text = $it.Display; $t.Foreground = $global:wtasBrushText
+            $t.Foreground = $global:wtasBrushText
+            $mt = @()
+            try { if ($it.Match) { $mt = @($it.Match) } } catch { }
+            if ($mt.Count -gt 0) {
+                # the letters you typed are drawn in the accent colour and bold
+                $dtext = [string]$it.Display
+                $hit = New-Object 'System.Collections.Generic.HashSet[int]'
+                foreach ($mi2 in $mt) { [void]$hit.Add([int]$mi2) }
+                $pos = 0
+                while ($pos -lt $dtext.Length) {
+                    $on = $hit.Contains($pos)
+                    $end = $pos
+                    while ($end -lt $dtext.Length -and ($hit.Contains($end) -eq $on)) { $end++ }
+                    $run = New-Object System.Windows.Documents.Run($dtext.Substring($pos, $end - $pos))
+                    if ($on) { $run.Foreground = $global:wtasBrushAccent; $run.FontWeight = 'Bold' }
+                    [void]$t.Inlines.Add($run)
+                    $pos = $end
+                }
+            } else { $t.Text = $it.Display }
             $sp = New-Object System.Windows.Controls.StackPanel
             $sp.Orientation = 'Horizontal'
             [void]$sp.Children.Add($k); [void]$sp.Children.Add($t)
@@ -675,6 +749,8 @@ $sync.ActShow = [Action[object]]{
         $sync.ClickIndex = -1
         Set-WTSPopupSize
         Set-WTSEyeState
+        $global:wtasTog['F'] = [bool]$d.Fuzzy; $global:wtasTog['H'] = [bool]$d.History
+        Set-WTSToggleState
         $global:wtasWin.FindName('ModeBtn').Visibility = if ($d.ThemeOn) { 'Collapsed' } else { 'Visible' }
         $list.SelectedIndex = [Math]::Min([Math]::Max(0, [int]$d.Index), $list.Items.Count - 1)
         $list.ScrollIntoView($list.SelectedItem)

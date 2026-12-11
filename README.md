@@ -1,6 +1,8 @@
-# WTS
+# WTS : Windows Terminal Smart
 
-**Autosuggest popup for PowerShell in Windows Terminal.** Type a command and a popup with
+## Smart Autocomplete / Autocomplete for Terminal (WT), PowerShell, DOS, Git, etc.
+
+**WTS (Windows Terminal Smart) is an autosuggest popup for PowerShell in Windows Terminal.** Type a command and a popup with
 completions appears under the cursor (or press **Ctrl+Space**). Navigate with the arrow keys,
 insert with Enter or Tab. Themed from your Windows Terminal color scheme, or dark/light.
 
@@ -23,13 +25,26 @@ insert with Enter or Tab. Themed from your Windows Terminal color scheme, or dar
 - Settings window (gear button in the popup); provider system for adding your own completions
 - A Windows installer (NSIS) that adds a **"PowerShell + WTS"** profile to Windows Terminal
 - All commands start with `WTS-` (`WTS-Enable`, `WTS-Status`, ...); `WTS-Tog` toggles WTS on/off in the current tab
+- **Smarter ranking:** WTS learns what you pick, per command and per folder (`%APPDATA%\WTS\usage.json`, setting `learning`, `WTS-ClearUsage` forgets it)
+- **Fast:** slow lookups (git, catalogs, history, command names, parameter help) run in a background worker and are cached; the popup never waits for them, and typing bursts skip redundant updates. Heavy options are switches, not always-on: `Ctrl+F` / `Ctrl+H` (or the **F** / **H** buttons in the popup footer) turn fuzzy match / history on or off, `Ctrl+Space` asks everything (`WTS-Perf` shows the timings)
+- **Fuzzy matching (switch: Ctrl+F or the F button, barred = off):** `gcm` finds `Get-Command`, `gci` finds `Get-ChildItem`; the letters you typed are highlighted in the list (settings `highlightMatch`, provider `FuzzyProvider`)
+- **Inline parameter help:** after a command and `-` the description panel shows the parameter's type, mandatory, position, pipeline input, allowed values and aliases
+- **Aliases explained:** an alias is shown as `ls  ->  Get-ChildItem` and the panel describes the real command (`WTS-Alias` lists them all)
+- **Tool providers with descriptions** (`providers/tools/*.txt`, plain text you can extend): **git** (every command and option; branches, tags and remotes from your repository), **npm** (scripts from `package.json`), **docker**, **kubectl**, **dotnet**, **winget**, **gh**, **pip**, the **CMD** built-ins and their switches (`dir /s`, `copy /y`, ...; after `cmd /c`, or turn on `CmdCommandProvider`) and **Windows tools** (`ipconfig`, `ping`, `robocopy`, `netsh`, `ssh`, `curl`, `tar`, `wsl`, ...)
+- **History provider** (earlier matching command lines) and your own **snippets** (`"snippets": { "gs": "git status -sb" }` in the settings)
+- **Per-profile and per-folder settings** (`overrides`): different behavior for a Windows Terminal profile or inside a folder
+- **Export / import** your settings (Settings window buttons, `WTS-ExportSettings`, `WTS-RestoreSettings`)
+- The installer checks **PSReadLine, a Nerd Font, Windows Terminal + its theme and PowerShell 7** and offers to install what is missing (Y/N; N keeps WTS working with the minimum requirements); `WTS --check` is a dry run of an update
+- Checks on GitHub (`scripts/Test-WTS.ps1`, workflow `ci`) and optional code signing of the installer ([docs/SIGNING.md](docs/SIGNING.md))
 - Help inside the popup: type `WTS-` (or `WTS`, or a part such as `Status`) and point at a command to read its description, usage, parameters and examples; after `WTS ` it lists the command line options (`--update`, ...). Provided by `providers/WTSprovider.ps1`
 
 ## Requirements
 Windows 10/11, Windows Terminal, PowerShell 7 (recommended; module manifest allows 5.1), PSReadLine 2.x.
+Optional extras (WTS works without them, with the minimum requirements): PSReadLine 2.2.6 or newer, a Nerd Font (icons instead of letters),
+the Windows Terminal color scheme (popup theme), PowerShell 7. `WTS --env` checks them and offers to install what is missing.
 
 ## Install
-**Installer (recommended):** download `WTS-Setup-1.0.1.exe` from the [Releases](https://github.com/osdenprog/WTS/releases) page and run it (standard Windows installer; per-user, no admin rights; listed in Settings > Apps and Control Panel > Programs and Features). Then open a new
+**Installer (recommended):** download `WTS-Setup-1.0.2.exe` from the [Releases](https://github.com/osdenprog/WTS/releases) page and run it (standard Windows installer; per-user, no admin rights; listed in Settings > Apps and Control Panel > Programs and Features). Then open a new
 Windows Terminal tab and pick **PowerShell + WTS** in the dropdown.
 
 **One-line install from GitHub (PowerShell):**
@@ -58,11 +73,15 @@ Once installed, the short command **`WTS`** runs the same tool (`WTS --help`). O
 | Option | What it does |
 |---|---|
 | `--update` | sync the installed copy with GitHub: compares **every file** (changes published under the same version count too), reinstalls from scratch when anything differs, deletes files that are not in GitHub any more, and lists what was updated / new / deleted; nothing is touched when all files are identical |
+| `--check` (or `--dry-run`) | dry run: shows what `--update` would change (`UPD` / `NEW` / `DEL`, profile block, leftovers) and the state of the optional extras, changes nothing |
 | `--install` | (re)install: old files are removed first (settings are kept) |
 | `--uninstall` | remove the module and the profile block (settings kept) |
 | `--purge` | with `--uninstall`: also delete `%APPDATA%\WTS` |
 | `--profile` | enable WTS in every PowerShell tab (adds a marked block to your profile) |
-| `--ref <name>` | GitHub branch, tag or commit to use (default `main`), e.g. `--ref v1.0.1` |
+| `--env` | check the optional extras (PSReadLine, Nerd Font, Windows Terminal + theme, PowerShell 7) and offer to install or update what is missing (`[y/N]`, default N); alone it does only this check |
+| `--no-env` | skip that check after an install/update |
+| `-y`, `--yes` | answer Y to every question of the extras check |
+| `--ref <name>` | GitHub branch, tag or commit to use (default `main`), e.g. `--ref v1.0.2` |
 | `--force` | reinstall even if all files are identical to GitHub |
 | `--quiet`, `--no-progress` | print errors only / hide the progress bar |
 | `-V`, `--version` | show the installed version |
@@ -70,6 +89,8 @@ Once installed, the short command **`WTS`** runs the same tool (`WTS --help`). O
 
 ```powershell
 WTS --update              # update
+WTS --check               # see what an update would change, without changing anything
+WTS --env                 # check PSReadLine / Nerd Font / terminal theme and offer to install them
 WTS --version             # show the installed version
 WTS --uninstall --purge   # remove WTS and its settings
 ```
@@ -79,6 +100,12 @@ At the end the files are listed as `[UPD]` updated, `[NEW]` added, `[DEL]` delet
 `WTautoS` / `WTAutosuggest`, an old `Install.ps1` next to an installer-based install) and rewrites an existing WTS startup block in your PowerShell profile
 to the current text (`Import-Module WTS -DisableNameChecking`, new `WTS-` command names). It warns about other copies of WTS in `PSModulePath` and about your own
 `Import-Module WTS` lines outside the WTS block.
+
+**Optional extras (Y/N):** after an install/update (and with `WTS --env`) the installer looks at PSReadLine (2.2.6 or newer recommended), a Nerd Font, Windows Terminal with
+its settings (the popup follows its color scheme) and PowerShell 7. For anything missing or old it asks `[y/N]` (Enter = No): PSReadLine from the PowerShell Gallery for your user,
+the CaskaydiaCove Nerd Font for your user (no administrator rights; a Windows Terminal fragment sets it for the PowerShell profiles), Windows Terminal and PowerShell 7 with winget.
+On **N** nothing is installed and WTS keeps working as before with the minimum requirements (letters instead of icons, dark/light toggle instead of the terminal theme).
+A declined item is not asked again by an update; `WTS --env` asks again. Nothing is asked when the output is redirected or with `--quiet`; `--yes` answers Y.
 
 Messages are shown as `[INFO]`, `[OK]`, `[WARN]`, `[ERROR]`, `[UPD]`, `[NEW]`, `[DEL]` with a progress bar (like Julia's package manager) while downloading,
 extracting and installing; everything is also written to `%TEMP%\WTS-install.log`. Exit codes: 0 ok, 1 error, 2 bad option.
@@ -94,12 +121,18 @@ or `Set-ExecutionPolicy -Scope Process Bypass`.
 | Navigate / insert / close | **Up/Down**, **Enter** or **Tab**, **Esc** |
 | Settings | gear button in the popup |
 | Pause / resume suggestions | eye button in the popup (barred eye = paused; Ctrl+Space still works) |
+| Fuzzy match / history on or off | **F** / **H** buttons at the left of the popup footer (barred = off) or Ctrl+F / Ctrl+H (this tab only; start state in Settings) |
 | Help (manual on GitHub) | `?` button in the popup |
 | About (version, author, license) | info button in the popup, or `WTS-About` |
 | Click / scroll / copy | click an item to select it, double-click to insert; wheel scrolls the list or the description (no scrollbar); drag in the description to select, right-click copies the selection (or all) |
 | Resize the popup | Settings > "Allow resizing", then drag edges/corners; drag the bar between list and description to change their widths; double-click to reset |
 | Zoom the popup | **Ctrl + mouse wheel** over the popup (on/off in Settings) |
 | Icons | gear > File/folder icons (Auto / Nerd Font / Letters) |
+| Fuzzy / learning / providers | gear: Learn from my choices, Highlight, Fuzzy matching, History, Tool help, Snippets |
+| Export / import settings | gear > Export... / Import..., or `WTS-ExportSettings`, `WTS-RestoreSettings -Path file.json` |
+| Snippets | `"snippets": { "gs": "git status -sb" }` in `%APPDATA%\WTS\settings.json`, then type `gs` |
+| Forget what WTS learned | `WTS-ClearUsage` |
+| Aliases of this session | `WTS-Alias` |
 | Dark/light | sun/moon button (only when "Use Windows Terminal theme" is off) |
 | Turn off in a tab | `WTS-Disable` |
 | Toggle on/off in a tab | `WTS-Tog` (alias of `WTS-Switch`) |
@@ -145,8 +178,9 @@ sequenceDiagram
 
     User->>KH: types a character
     KH->>Prov: GetCompletions(line, cursor)
-    Note over Prov: PowerShellCommandProvider, WTSProvider, CmdCommandProvider (opt-in)
-    Prov-->>KH: candidates, de-duplicated by InsertText and sorted by Score
+    Note over Prov: PowerShell, WTS, Tool (git, npm, docker ...), Fuzzy, History, Snippet, CMD (opt-in)
+    Prov-->>KH: candidates, learned usage added to Score, de-duplicated by InsertText, sorted by Score
+    KH->>KH: enrich: alias target, parameter help, matched letters
     KH->>UI: Show(items, anchor) via Dispatcher
     User->>KH: Up / Down
     KH->>UI: Select(index)
@@ -157,7 +191,8 @@ sequenceDiagram
 ```
 
 Key files: `core/Engine.ps1` (key handlers, orchestration), `core/Settings.ps1` + `core/TerminalTheme.ps1`
-(settings, WT theme import), `providers/*` (completion sources), `ui/*` (popup and settings).
+(settings, overrides, WT theme import), `core/Usage.ps1` (learning), `core/Enrich.ps1` (aliases, parameter help, highlight),
+`providers/*` (completion sources; `providers/tools/*.txt` are the plain-text tool catalogs), `ui/*` (popup and settings).
 Details and more diagrams (file map, keystroke flow): [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Commands
@@ -171,9 +206,13 @@ Every command starts with `WTS-`. In a terminal where WTS is enabled the popup e
 | `WTS-Invoke`, alias `WTS` | command line: `WTS --update`, `--uninstall`, `--version`, `--help`, ... |
 | `WTS-About` / `WTS-Settings` | open the About / Settings window |
 | `WTS-PopupTest [-Seconds n]`, `WTS-CompletionTest [-Line 'Get-Chi']` | diagnostics |
-| `WTS-GetProvider`, `WTS-SetProviderEnabled`, `WTS-RegisterProvider`, `WTS-UnregisterProvider` | completion providers |
+| `WTS-GetProvider`, `WTS-SetProviderEnabled [-Mode auto/manual/off]`, `WTS-RegisterProvider`, `WTS-UnregisterProvider` | completion providers |
+| `WTS-Perf [-Reset]`, `WTS-Refresh` | where the time goes (per provider / stage) / re-read aliases, command names, history and git refs in the background |
 | `WTS-GetTerminalTheme` | read the active Windows Terminal color scheme |
 | `WTS-ImportSettings`, `WTS-SaveSettings` | reload / save `%APPDATA%\WTS\settings.json` |
+| `WTS-ExportSettings [-Path] [-IncludeUsage]`, `WTS-RestoreSettings -Path` | export your settings (and learned usage) to a file / restore them (the old ones are kept as `.bak`) |
+| `WTS-ClearUsage` | forget what WTS learned from your choices |
+| `WTS-Alias [-Name]` | list the aliases of this session with the real command and its description |
 
 `WTS` is not an approved PowerShell verb, so `Import-Module` prints a warning about "unapproved verbs" unless you add `-DisableNameChecking`
 (the installer, the profile block and the Windows Terminal profile already do). Auto-loading by typing a command name needs no switch.
@@ -183,13 +222,27 @@ The installer is built with [NSIS 3](https://nsis.sourceforge.io/Download). It i
 adds the optional Windows Terminal profile **PowerShell + WTS**, and registers WTS in Windows Settings > Apps and Control Panel > Programs and Features so it can be uninstalled.
 
 - Source: `installer/NSIS/WTS.nsi`
-- Output: `WTS-Setup-1.0.1.exe`
+- Output: `WTS-Setup-1.0.2.exe`
 - Build locally (Windows, NSIS installed): `installer\NSIS\build-installer.bat`
-- Silent install: `WTS-Setup-1.0.1.exe /S`
-- Installing over an older version is a clean install: the old module folder and docs are deleted first (so files that are gone in the new version do not stay), as are leftovers of the removed Inno/.NET installers and an old `Install.ps1`. It also installs `Install-WTS.ps1` inside the module folder so the `WTS` command (`WTS --help`, `--version`) works. Updating an installer-based install is done by running the newer `WTS-Setup-1.0.1.exe`.
+- Silent install: `WTS-Setup-1.0.2.exe /S`
+- Installing over an older version is a clean install: the old module folder and docs are deleted first (so files that are gone in the new version do not stay), as are leftovers of the removed Inno/.NET installers and an old `Install.ps1`. It also installs `Install-WTS.ps1` inside the module folder so the `WTS` command (`WTS --help`, `--version`) works. Updating an installer-based install is done by running the newer `WTS-Setup-1.0.2.exe`.
 
-On GitHub: push a tag (`git tag v1.0.1 && git push origin v1.0.1`); `.github/workflows/release.yml` builds the installer
-and attaches it (plus `WTS-module-1.0.1.zip`) to the Release.
+On GitHub: push a tag (`git tag v1.0.2 && git push origin v1.0.2`); `.github/workflows/release.yml` builds the installer
+and attaches it (plus `WTS-module-1.0.2.zip`) to the Release.
+
+## Roadmap: language-specific providers
+Planned: providers for **C#** (`csi.exe`, `dotnet`), **Python** (`python.exe`) and other languages. A language provider must be active **only inside its own environment**
+(the Python suggestions only in a Python command or session, the C# suggestions only in a C# interactive session), never mixed into the normal PowerShell suggestions, and each one gets its own full manual.
+See "Roadmap" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Tool catalogs, checks and signing
+- **Add a tool:** the knowledge for git, npm, docker, ... is plain text in `src/WTS/providers/tools/*.txt` (format: `providers/tools/README.txt`: `tool`, `cmd` and `opt` lines). Add a file or a line, open a new terminal tab.
+- **Checks:** `pwsh -File scripts/Test-WTS.ps1 [-Analyzer]` parses every script, checks ASCII-only, that no script wraps a generic List in `@( )` (fails on PowerShell 7.7), JSON, the manifest exports, the popup help against the installer options, the tool catalogs and that the version is the same everywhere. The workflow `ci` runs it on every push; `release` runs it before building the installer.
+- **Code signing (optional):** with the secrets `WTS_SIGN_PFX_BASE64` and `WTS_SIGN_PFX_PASSWORD` the release workflow signs the installer; see [docs/SIGNING.md](docs/SIGNING.md).
+
+## Keywords
+WTS, Windows Terminal Smart, Windows Terminal autocomplete, smart autocomplete for terminal, PowerShell autocomplete, PowerShell autosuggest, PSReadLine popup, IntelliSense for PowerShell,
+CMD / DOS command completion, Git autocomplete, npm, docker, kubectl, winget, dotnet, gh, pip completion, command-line completion for Windows Terminal (WT).
 
 ## License and attribution
 [WTS Noncommercial License with Attribution 1.0](LICENSE): free to use, modify and share for noncommercial

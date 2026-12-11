@@ -1,0 +1,384 @@
+# WTS tool catalog: dotnet (.NET CLI)
+# Format: see README.txt in this folder.
+
+tool dotnet | .NET SDK command line interface
+opt -h, --help | Show command line help
+opt --info | Display .NET information
+opt --version | Display the .NET SDK version in use
+opt --list-sdks | Display the installed .NET SDKs
+opt --list-runtimes | Display the installed .NET runtimes
+opt -d, --diagnostics | Enable diagnostic output
+
+cmd new | Create a new project, configuration file, or solution from a template | dotnet new TEMPLATE [options]
+  opt -n, --name <name> | The name for the output being created
+  opt -o, --output <dir> | Location to place the generated output
+  opt --force | Force content to be generated even if it would change existing files
+  opt --dry-run | Display a summary of what would happen if the command were run
+  opt -lang, --language <lang> | Language of the template (C#, F#, VB)
+  opt --framework <tfm> | The target framework for the project
+  opt --no-restore | Skip the automatic restore after creating the project
+  opt --type <type> | Filter templates by type (project, item)
+  opt --use-program-main | Do not use top-level statements
+  opt --aot | Enable native AOT publish
+cmd new list | List templates containing the specified name
+  opt --language <lang> | Filter templates by language
+  opt --type <type> | Filter templates by type
+  opt --tag <tag> | Filter templates by tag
+cmd new search | Search for templates on NuGet.org
+  opt --language <lang> | Filter templates by language
+  opt --type <type> | Filter templates by type
+  opt --author <name> | Filter templates by author
+  opt --package <name> | Filter templates by NuGet package name
+cmd new install | Install a template pack | dotnet new install PACKAGE
+  opt --force | Allows installing template packages from the specified sources
+  opt --add-source <url> | Add NuGet source when looking for package
+cmd new uninstall | Uninstall a template pack | dotnet new uninstall PACKAGE
+cmd restore | Restore dependencies and tools of a project | dotnet restore [PROJECT]
+  opt -s, --source <url> | The NuGet package source to use for the restore
+  opt -r, --runtime <rid> | The target runtime to restore packages for
+  opt --packages <dir> | The directory to restore packages to
+  opt --no-cache | Do not cache packages and http requests
+  opt --force | Force all dependencies to be resolved even if the last restore was successful
+  opt --force-evaluate | Forces restore to reevaluate all dependencies
+  opt --locked-mode | Do not allow updating project lock file
+  opt --use-lock-file | Enable project lock file to be generated and used
+  opt --ignore-failed-sources | Treat package source failures as warnings
+  opt --disable-parallel | Prevent restoring multiple projects in parallel
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt -v, --verbosity <level> | Set the verbosity level of the command
+  opt --configfile <file> | The NuGet configuration file to use
+cmd build | Build a project and all of its dependencies | dotnet build [PROJECT or SOLUTION]
+  opt -c, --configuration <cfg> | The configuration to use (Debug or Release)
+  opt -f, --framework <tfm> | The target framework to build for
+  opt -r, --runtime <rid> | The target runtime to build for
+  opt -o, --output <dir> | The output directory to place built artifacts in
+  opt --no-restore | Do not restore the project before building
+  opt --no-dependencies | Do not build project-to-project references
+  opt --no-incremental | Disable incremental build
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt --self-contained | Publish the .NET runtime with your application
+  opt --no-self-contained | Do not publish the .NET runtime with your application
+  opt -p:<prop>=<value>, --property:<prop>=<value> | Set an MSBuild property
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt --arch <arch> | The target architecture
+  opt --os <os> | The target operating system
+  opt -a, --arch <arch> | The target architecture
+  opt --sc | Publish the .NET runtime with your application
+  opt --use-current-runtime | Use current runtime as the target runtime
+  opt --disable-build-servers | Force the command to ignore any persistent build servers
+  opt --artifacts-path <dir> | The artifacts path for all output
+  opt --tl <mode> | Enable or disable the terminal logger (auto, on, off)
+  opt -bl, --binaryLogger | Write a binary log for MSBuild
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd publish | Publish an application and its dependencies to a folder | dotnet publish [PROJECT or SOLUTION]
+  opt -c, --configuration <cfg> | The configuration to publish for (Debug or Release)
+  opt -f, --framework <tfm> | The target framework to publish for
+  opt -r, --runtime <rid> | The target runtime to publish for
+  opt -o, --output <dir> | The output directory to place the published artifacts in
+  opt --no-restore | Do not restore the project before building
+  opt --no-build | Do not build the project before publishing
+  opt --self-contained | Publish the .NET runtime with your application
+  opt --no-self-contained | Do not publish the .NET runtime with your application
+  opt -p:<prop>=<value>, --property:<prop>=<value> | Set an MSBuild property (for example -p:PublishSingleFile=true)
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt --arch <arch> | The target architecture
+  opt --os <os> | The target operating system
+  opt -a, --arch <arch> | The target architecture
+  opt --sc | Publish the .NET runtime with your application
+  opt --use-current-runtime | Use current runtime as the target runtime
+  opt --manifest <file> | The path to a target manifest file
+  opt --no-dependencies | Do not build project-to-project references
+  opt --artifacts-path <dir> | The artifacts path for all output
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd run | Build and run a .NET project output | dotnet run [options] [-- application arguments]
+  opt -c, --configuration <cfg> | The configuration to run for (Debug or Release)
+  opt -f, --framework <tfm> | The target framework to run for
+  opt -r, --runtime <rid> | The target runtime to run for
+  opt --project <path> | The path to the project file to run
+  opt --launch-profile, -lp <name> | The name of the launch profile to use
+  opt --no-launch-profile | Do not attempt to use launchSettings.json to configure the application
+  opt --no-build | Do not build the project before running
+  opt --no-restore | Do not restore the project before building
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt --self-contained | Publish the .NET runtime with your application
+  opt --no-self-contained | Do not publish the .NET runtime with your application
+  opt -p:<prop>=<value>, --property:<prop>=<value> | Set an MSBuild property
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt --arch <arch> | The target architecture
+  opt --os <os> | The target operating system
+  opt -a, --arch <arch> | The target architecture
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd test | Run unit tests using the test runner specified in the project | dotnet test [PROJECT or SOLUTION]
+  opt --filter <expr> | Run tests that match the given expression
+  opt --logger, -l <logger> | Run tests with the specified logger (for example trx or console;verbosity=detailed)
+  opt --collect <collector> | Enable the specified data collector (for example XPlat Code Coverage)
+  opt --blame | Run the tests in blame mode to isolate a crashing test
+  opt --results-directory, -r <dir> | The directory where the test results will be placed
+  opt -c, --configuration <cfg> | The configuration to use for running tests
+  opt -f, --framework <tfm> | The target framework to run tests for
+  opt -o, --output <dir> | The output directory to place built artifacts in
+  opt --no-restore | Do not restore the project before building
+  opt --no-build | Do not build the project before testing
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt -s, --settings <file> | The settings file to use when running tests
+  opt -t, --list-tests | List the discovered tests instead of running them
+  opt -a, --test-adapter-path <dir> | The path to the custom adapters to use for the test run
+  opt --diag <file> | Enable verbose logs for the test platform
+  opt --no-logo | Do not display the startup banner or the copyright message
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt -p:<prop>=<value>, --property:<prop>=<value> | Set an MSBuild property
+  opt --arch <arch> | The target architecture
+  opt --os <os> | The target operating system
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd pack | Pack the code into a NuGet package file | dotnet pack [PROJECT or SOLUTION]
+  opt -c, --configuration <cfg> | The configuration to use for building the package
+  opt -o, --output <dir> | The output directory to place built packages in
+  opt --no-restore | Do not restore the project before building
+  opt --no-build | Do not build the project before packing
+  opt --include-symbols | Include packages with symbols in addition to regular packages
+  opt --include-source | Include PDBs and source files
+  opt -s, --serviceable | Set the serviceable flag in the package
+  opt --version-suffix <suffix> | Set the value of the $(VersionSuffix) property
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt -p:<prop>=<value>, --property:<prop>=<value> | Set an MSBuild property
+  opt --runtime, -r <rid> | The target runtime to restore packages for
+cmd clean | Clean the output of a project | dotnet clean [PROJECT or SOLUTION]
+  opt -c, --configuration <cfg> | The configuration to clean for
+  opt -f, --framework <tfm> | The target framework to clean for
+  opt -r, --runtime <rid> | The target runtime to clean for
+  opt -o, --output <dir> | The directory containing the build artifacts to clean
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+  opt --nologo | Do not display the startup banner or the copyright message
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd watch | Start a file watcher that runs a command when source files change | dotnet watch [command]
+  opt --project <path> | The project to watch
+  opt --no-hot-reload | Suppress hot reload for supported apps
+  opt --non-interactive | Run in non-interactive mode
+  opt -q, --quiet | Suppress all output except warnings and errors
+  opt -v, --verbose | Show verbose output
+  opt --list | Lists all discovered files without starting the watcher
+  opt --no-launch-profile | Do not attempt to use launchSettings.json
+  opt -lp, --launch-profile <name> | The launch profile to start the project with
+cmd watch run | Run the project and restart it when source files change
+cmd watch test | Run tests and rerun them when source files change
+cmd watch build | Build the project and rebuild it when source files change
+cmd add | Add a package or reference to a .NET project | dotnet add [PROJECT] package or reference
+cmd add package | Add a NuGet package reference to the project | dotnet add package PACKAGE_NAME
+  opt -v, --version <ver> | The version of the package to add
+  opt --prerelease | Allows prerelease packages to be installed
+  opt -s, --source <url> | The NuGet package source to use during the restore
+  opt -f, --framework <tfm> | Add the reference only when targeting a specific framework
+  opt --no-restore | Add the reference without performing restore preview and compatibility check
+  opt -n, --no-restore | Add the reference without performing restore preview and compatibility check
+  opt --package-directory <dir> | The directory to restore packages to
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt --project <path> | The project file to operate on
+cmd add reference | Add a project-to-project reference to the project | dotnet add reference PROJECT_PATH
+  opt -f, --framework <tfm> | Add the reference only when targeting a specific framework
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt --project <path> | The project file to operate on
+cmd remove | Remove a package or reference from a .NET project | dotnet remove [PROJECT] package or reference
+cmd remove package | Remove a NuGet package reference from the project | dotnet remove package PACKAGE_NAME
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt --project <path> | The project file to operate on
+cmd remove reference | Remove a project-to-project reference from the project
+  opt -f, --framework <tfm> | Remove the reference only when targeting a specific framework
+  opt --project <path> | The project file to operate on
+cmd list | List package or project references of a .NET project | dotnet list [PROJECT] package or reference
+cmd list package | List the package references of the project
+  opt --outdated | List packages that have newer versions
+  opt --deprecated | List packages that have been deprecated
+  opt --vulnerable | List packages with known vulnerabilities
+  opt --include-transitive | List transitive and top-level packages
+  opt --include-prerelease | Consider packages with prerelease versions when finding updates
+  opt --highest-minor | Consider only the packages with a matching major version number
+  opt --highest-patch | Consider only the packages with a matching major and minor version
+  opt -f, --framework <tfm> | Choose a framework to show its packages
+  opt -s, --source <url> | The NuGet source to use when searching for newer packages
+  opt --format <fmt> | Specify the output format (console, json)
+  opt --output-version <n> | Specify the version of the JSON output
+  opt --config <file> | The path to the NuGet config file to use
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt -v, --verbosity <level> | Set the MSBuild verbosity level
+cmd list reference | List all project-to-project references of the project
+cmd nuget | Provides additional NuGet commands | dotnet nuget COMMAND
+cmd nuget push | Pushes a package to the server and publishes it | dotnet nuget push PACKAGE_PATH
+  opt -k, --api-key <key> | The API key for the server
+  opt -s, --source <url> | Package source (URL, UNC directory path, or name)
+  opt -n, --no-symbols | Do not push symbols (even if present)
+  opt --skip-duplicate | Treat a conflict as a warning when pushing
+  opt -t, --timeout <sec> | Timeout for pushing to a server in seconds
+  opt --force-english-output | Forces the application to run using an invariant, English-based culture
+  opt -sk, --symbol-api-key <key> | The API key for the symbol server
+  opt -ss, --symbol-source <url> | Symbol server URL to use
+  opt --disable-buffering | Disable buffering when pushing to an HTTP(S) server
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd nuget delete | Deletes a package from the server | dotnet nuget delete ID VERSION
+  opt -k, --api-key <key> | The API key for the server
+  opt -s, --source <url> | Package source (URL, UNC directory path, or name)
+  opt --non-interactive | Do not prompt for user input or confirmations
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd nuget locals | Clears or lists local NuGet resources | dotnet nuget locals all or http-cache or global-packages or temp
+  opt -c, --clear | Clear the selected local resources or cache location(s)
+  opt -l, --list | List the selected local resources or cache location(s)
+  opt --force-english-output | Forces the application to run using an invariant, English-based culture
+cmd nuget add source | Add a NuGet source | dotnet nuget add source URL
+  opt -n, --name <name> | Name of the source
+  opt -u, --username <user> | Username to be used when connecting to an authenticated source
+  opt -p, --password <pass> | Password to be used when connecting to an authenticated source
+  opt --store-password-in-clear-text | Enable storing portable package source credentials as plain text
+  opt --valid-authentication-types <types> | Comma-separated list of valid authentication types
+  opt --configfile <file> | The NuGet configuration file
+cmd nuget remove source | Remove a NuGet source | dotnet nuget remove source NAME
+  opt --configfile <file> | The NuGet configuration file
+cmd nuget list source | List all configured NuGet sources
+  opt --format <fmt> | The format of the list command output (Detailed, Short)
+  opt --configfile <file> | The NuGet configuration file
+cmd tool | Install or manage tools that extend the .NET experience | dotnet tool COMMAND
+cmd tool install | Install a global or local tool | dotnet tool install PACKAGE_ID
+  opt -g, --global | Install the tool for the current user
+  opt --local | Install the tool and add to the local tool manifest
+  opt --tool-path <dir> | Location where the tool will be installed
+  opt --version <ver> | The version of the tool package to install
+  opt --add-source <url> | Add an additional NuGet package source to use during installation
+  opt --prerelease | Include pre-releases when searching for a package
+  opt --framework <tfm> | The target framework to install the tool for
+  opt --tool-manifest <file> | Path to the manifest file
+  opt --configfile <file> | The NuGet configuration file to use
+  opt --ignore-failed-sources | Treat package source failures as warnings
+  opt --interactive | Allows the command to stop and wait for user input or action
+  opt -v, --verbosity <level> | Set the verbosity level of the command
+cmd tool uninstall | Uninstall a global or local tool | dotnet tool uninstall PACKAGE_ID
+  opt -g, --global | Uninstall the tool from the current user's tools directory
+  opt --local | Uninstall the tool and remove it from the local tool manifest
+  opt --tool-path <dir> | Location of the tool to uninstall
+  opt --tool-manifest <file> | Path to the manifest file
+cmd tool update | Update a global or local tool | dotnet tool update PACKAGE_ID
+  opt -g, --global | Update the tool for the current user
+  opt --local | Update the tool and the local tool manifest
+  opt --tool-path <dir> | Location where the tool is installed
+  opt --version <ver> | The version of the tool package to install
+  opt --add-source <url> | Add an additional NuGet package source to use during installation
+  opt --prerelease | Include pre-releases when searching for a package
+  opt --tool-manifest <file> | Path to the manifest file
+cmd tool list | List tools installed globally or locally
+  opt -g, --global | List tools installed for the current user
+  opt --local | List the tools installed in the local tool manifest
+  opt --tool-path <dir> | The directory containing the tools to list
+cmd tool run | Run a local tool | dotnet tool run COMMAND_NAME
+cmd tool restore | Restore tools defined in the local tool manifest
+  opt --configfile <file> | The NuGet configuration file to use
+  opt --add-source <url> | Add an additional NuGet package source to use during installation
+  opt --tool-manifest <file> | Path to the manifest file
+  opt --ignore-failed-sources | Treat package source failures as warnings
+cmd tool search | Search dotnet tools in nuget.org | dotnet tool search SEARCH_TERM
+  opt --detail | Show detailed results
+  opt --skip <n> | The number of results to skip
+  opt --take <n> | The number of results to return
+  opt --prerelease | Include pre-releases in the search
+  opt --verbosity, -v <level> | Set the verbosity level of the command
+cmd sln | Modify Visual Studio solution files | dotnet sln [SOLUTION] COMMAND
+cmd sln add | Add one or more projects to a solution file | dotnet sln add PROJECT_PATH
+  opt --in-root | Place project in root of the solution, rather than creating a solution folder
+  opt -s, --solution-folder <path> | The destination solution folder path to add the projects to
+cmd sln remove | Remove one or more projects from a solution file | dotnet sln remove PROJECT_PATH
+cmd sln list | List all projects in a solution file
+cmd sln new | Create a new solution file
+cmd workload | Manage optional workloads | dotnet workload COMMAND
+cmd workload install | Install one or more workloads | dotnet workload install WORKLOAD_ID
+  opt --source <url> | The NuGet package source to use during the install
+  opt --configfile <file> | The NuGet configuration file to use
+  opt --skip-manifest-update | Skip updating the workload manifests
+  opt --include-previews | Allow prerelease workload manifests
+  opt --temp-dir <dir> | Specify a temporary directory for this command to download and extract NuGet packages
+  opt --no-cache | Do not cache packages and http requests
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd workload list | List workloads available
+cmd workload update | Update all installed workloads
+  opt --advertising-manifests-only | Only update advertising manifests
+  opt --from-previous-sdk | Include workloads installed with previous SDK versions in the update
+  opt --source <url> | The NuGet package source to use during the update
+  opt --interactive | Allows the command to stop and wait for user input or action
+cmd workload uninstall | Uninstall one or more workloads | dotnet workload uninstall WORKLOAD_ID
+cmd workload search | Search for available workloads | dotnet workload search SEARCH_STRING
+cmd workload repair | Repair workload installations
+cmd workload restore | Install workloads required for a project | dotnet workload restore [PROJECT]
+cmd format | Format code to match editorconfig settings | dotnet format [PROJECT]
+  opt --verify-no-changes | Verify no formatting changes would be performed (non-zero exit if changes)
+  opt --include <paths> | A list of relative file or folder paths to include in formatting
+  opt --exclude <paths> | A list of relative file or folder paths to exclude from formatting
+  opt --severity <level> | The minimum severity of diagnostics to fix (info, warn, error)
+  opt --diagnostics <ids> | A list of diagnostic ids to use as a filter when fixing code style or 3rd party issues
+  opt --no-restore | Do not execute an implicit restore before formatting
+  opt -v, --verbosity <level> | Set the verbosity level
+  opt --report <dir> | Accepts a file path, which if provided, will produce a JSON report
+cmd msbuild | Run Microsoft Build Engine (MSBuild) commands | dotnet msbuild [options] [PROJECT]
+  opt -t, --target <targets> | Build these targets in this project
+  opt -p, --property <name=value> | Set or override the specified project-level properties
+  opt -v, --verbosity <level> | Set the amount of information to display in the build log
+  opt -restore | Restore the project before building
+  opt -m, --maxcpucount <n> | Specify the maximum number of concurrent processes
+cmd vstest | Run Microsoft Test Engine (VSTest) commands | dotnet vstest [TEST_FILE]
+cmd store | Store the specified assemblies in the runtime package store
+cmd dev-certs | Create and manage development certificates
+cmd dev-certs https | Manage the HTTPS development certificate
+  opt --clean | Cleans all HTTPS development certificates from the machine
+  opt --check | Check for the existence of the certificate but do not perform any action
+  opt --trust | Trust the certificate on the current platform
+  opt -ep, --export-path <file> | Full path to the exported certificate
+  opt -p, --password <pass> | Password to use when exporting the certificate
+  opt -v, --verbose | Display more debug information
+  opt -q, --quiet | Display warnings and errors only
+cmd user-secrets | Manage development user secrets | dotnet user-secrets COMMAND
+  opt -p, --project <path> | Path to project (default is current working directory)
+  opt --id <id> | The user secret ID to use
+cmd user-secrets set | Set a user secret | dotnet user-secrets set KEY VALUE
+cmd user-secrets list | List all the application secrets
+  opt --json | Use JSON output format
+cmd user-secrets remove | Remove the specified user secret | dotnet user-secrets remove KEY
+cmd user-secrets clear | Remove all the application secrets
+cmd user-secrets init | Set a user secrets ID to enable secret storage
+cmd ef | Entity Framework Core command line tools (dotnet-ef) | dotnet ef COMMAND
+  opt -p, --project <path> | Relative path to the project folder of the target project
+  opt -s, --startup-project <path> | Relative path to the project folder of the startup project
+  opt -c, --context <name> | The DbContext class to use
+  opt --framework <tfm> | The target framework
+  opt --configuration <cfg> | The configuration to use
+  opt --no-build | Do not build the project
+  opt -v, --verbose | Show verbose output
+  opt --no-color | Do not colorize output
+  opt --prefix-output | Prefix output with level
+cmd ef migrations add | Add a new migration | dotnet ef migrations add NAME
+  opt -o, --output-dir <dir> | The directory to put files in, relative to the project
+  opt -n, --namespace <ns> | The namespace to use for the generated classes
+  opt --json | Show JSON output
+cmd ef migrations remove | Remove the last migration (rolls back code changes)
+  opt -f, --force | Revert the latest migration if it has been applied to the database
+cmd ef migrations list | List the available migrations
+  opt --connection <conn> | The connection string to the database
+  opt --no-connect | Skip connecting to the database
+  opt --json | Show JSON output
+cmd ef database update | Update the database to the last migration or a specified migration | dotnet ef database update [MIGRATION]
+  opt --connection <conn> | The connection string to the database
+cmd ef database drop | Drop the database
+  opt -f, --force | Do not confirm
+  opt --dry-run | Show which database would be dropped, but do not drop it
+cmd ef dbcontext scaffold | Generate a DbContext and entity types for a database | dotnet ef dbcontext scaffold CONNECTION PROVIDER
+  opt -o, --output-dir <dir> | The directory to put files in, relative to the project directory
+  opt --context-dir <dir> | The directory to put the DbContext file in
+  opt -c, --context <name> | The name of the DbContext class to generate
+  opt -t, --table <name> | The tables to include
+  opt --schema <name> | The schemas of tables to include
+  opt -f, --force | Overwrite existing files
+  opt --data-annotations | Use attributes to configure the model where possible
+  opt --no-onconfiguring | Do not generate DbContext.OnConfiguring
+  opt --no-pluralize | Do not use the pluralizer
+cmd sdk check | Display outdated .NET SDK and runtime versions
+cmd help | Show help for a dotnet command | dotnet help COMMAND
+cmd --info | Display .NET information
+cmd --list-sdks | Display the installed .NET SDKs
+cmd --list-runtimes | Display the installed .NET runtimes
+cmd --version | Display the .NET SDK version in use
+cmd --help | Show command line help

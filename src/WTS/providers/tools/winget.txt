@@ -1,0 +1,299 @@
+# WTS tool catalog: winget (Windows Package Manager)
+# Format: see README.txt in this folder.
+
+tool winget | Windows Package Manager: install and manage apps from the command line
+opt -?, --help | Show help for a command
+opt --version | Display the version of the tool
+opt --info | Display general info of the tool
+opt --verbose, --verbose-logs | Enable verbose logging for winget
+opt --nowarn, --ignore-warnings | Suppress warning outputs
+opt --disable-interactivity | Disable interactive prompts
+opt --wait | Prompt the user to press any key before exiting
+opt --logs, --open-logs | Open the default logs location
+opt --proxy <url> | Set a proxy to use for this execution
+opt --no-proxy | Disable the use of proxy for this execution
+
+cmd install | Install the given package | winget install [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt -i, --interactive | Request interactive installation; user input may be needed
+  opt -h, --silent | Request silent installation
+  opt --override <args> | Override arguments to be passed on to the installer
+  opt -l, --location <path> | Location to install to (if supported)
+  opt --scope <scope> | Select install scope (user or machine)
+  opt -a, --architecture <arch> | Select the architecture to install
+  opt --installer-type <type> | Select the installer type
+  opt --locale <bcp47> | Locale to use (BCP47 format)
+  opt --accept-package-agreements | Accept all license agreements for packages
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --force | Override the installer hash check and other checks
+  opt -o, --log <file> | Log location (if supported)
+  opt --disable-interactivity | Disable interactive prompts
+  opt --rename <name> | The value to rename the executable file (portable)
+  opt --ignore-security-hash | Ignore the installer hash check failure
+  opt --skip-dependencies | Skip processing package dependencies and Windows features
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+  opt --custom <args> | Arguments to be passed on to the installer in addition to the defaults
+  opt --dependency-source <name> | Source to retrieve dependencies from
+  opt --no-upgrade | Skip upgrade if an installed version already exists
+  opt --uninstall-previous | Uninstall the previous version during upgrade
+  opt --ignore-local-archive-malware-scan | Ignore the malware scan performed for local manifests
+  opt --authentication-mode <mode> | Specify the authentication window preference (silent, silentPreferred, interactive)
+  opt --authentication-account <acct> | Specify the account to be used for authentication
+  opt --no-proxy | Disable the use of proxy for this execution
+  opt --proxy <url> | Set a proxy to use for this execution
+  opt --wait | Prompt the user to press any key before exiting
+cmd add | Alias of install | winget add [[-q] <query>] [<options>]
+cmd uninstall | Uninstall the given package | winget uninstall [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt --product-code <code> | Filter using the product code
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt -i, --interactive | Request interactive installation; user input may be needed
+  opt -h, --silent | Request silent installation
+  opt --force | Direct run the command and continue with non security related issues
+  opt --purge | Deletes all files and directories in the package directory (portable)
+  opt --preserve | Retains all files and directories created by the package (portable)
+  opt --all-versions, --all | Uninstall all versions
+  opt -o, --log <file> | Log location (if supported)
+  opt --scope <scope> | Select installed package scope filter (user or machine)
+  opt --disable-interactivity | Disable interactive prompts
+  opt --accept-source-agreements | Accept all source agreements during source operations
+cmd remove | Alias of uninstall | winget remove [[-q] <query>] [<options>]
+cmd rm | Alias of uninstall | winget rm [[-q] <query>] [<options>]
+cmd upgrade | Show and perform available upgrades | winget upgrade [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt -i, --interactive | Request interactive installation; user input may be needed
+  opt -h, --silent | Request silent installation
+  opt --override <args> | Override arguments to be passed on to the installer
+  opt -l, --location <path> | Location to install to (if supported)
+  opt --scope <scope> | Select installed package scope filter (user or machine)
+  opt -a, --architecture <arch> | Select the architecture to install
+  opt --installer-type <type> | Select the installer type
+  opt --locale <bcp47> | Locale to use (BCP47 format)
+  opt -o, --log <file> | Log location (if supported)
+  opt --custom <args> | Arguments to be passed on to the installer in addition to the defaults
+  opt --accept-package-agreements | Accept all license agreements for packages
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --ignore-security-hash | Ignore the installer hash check failure
+  opt --skip-dependencies | Skip processing package dependencies and Windows features
+  opt --disable-interactivity | Disable interactive prompts
+  opt --force | Override the installer hash check and other checks
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+  opt --dependency-source <name> | Source to retrieve dependencies from
+  opt -r, --recurse, --all | Update all installed packages to the latest if available
+  opt -u, --unknown, --include-unknown | Upgrade packages even if their current version cannot be determined
+  opt --include-pinned | Upgrade packages even if they have a non-blocking pin
+  opt --uninstall-previous | Uninstall the previous version during upgrade
+  opt --purge | Deletes all files and directories in the package directory (portable)
+  opt --wait | Prompt the user to press any key before exiting
+cmd update | Alias of upgrade | winget update [[-q] <query>] [<options>]
+cmd list | Display installed packages | winget list [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt --tag <tag> | Filter results by tag
+  opt --cmd, --command <cmd> | Filter results by command
+  opt -n, --count <n> | Show no more than specified number of results (between 1 and 1000)
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt --scope <scope> | Select installed package scope filter (user or machine)
+  opt --upgrade-available | Show only packages with an upgrade available
+  opt -u, --unknown, --include-unknown | Include packages whose version cannot be determined
+  opt --include-pinned | Include packages that are pinned
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+cmd ls | Alias of list | winget ls [[-q] <query>] [<options>]
+cmd search | Find and show basic info of packages | winget search [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt --tag <tag> | Filter results by tag
+  opt --cmd, --command <cmd> | Filter results by command
+  opt -n, --count <n> | Show no more than specified number of results (between 1 and 1000)
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt --versions | Show available versions of the package
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+cmd find | Alias of search | winget find [[-q] <query>] [<options>]
+cmd show | Show information about a package | winget show [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt --versions | Show available versions of the package
+  opt --scope <scope> | Select install scope (user or machine)
+  opt -a, --architecture <arch> | Select the architecture to show
+  opt --installer-type <type> | Select the installer type
+  opt --locale <bcp47> | Locale to use (BCP47 format)
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+cmd view | Alias of show | winget view [[-q] <query>] [<options>]
+cmd source | Manage sources of packages | winget source <subcommand>
+cmd source add | Add a new source | winget source add [-n] <name> [-a] <arg> [[-t] <type>] [<options>]
+  opt -n, --name <name> | Name of the source
+  opt -a, --arg <url> | Argument given to the source
+  opt -t, --type <type> | Type of the source
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+  opt --trust-level <level> | Trust level of the source (none, trusted)
+  opt --explicit | Excludes a source from discovery unless specified
+cmd source list | List current sources | winget source list [[-n] <name>] [<options>]
+  opt -n, --name <name> | Name of the source
+cmd source ls | Alias of source list | winget source ls [[-n] <name>] [<options>]
+cmd source update | Update current sources | winget source update [[-n] <name>] [<options>]
+  opt -n, --name <name> | Name of the source
+cmd source remove | Remove current sources | winget source remove [-n] <name> [<options>]
+  opt -n, --name <name> | Name of the source
+cmd source reset | Reset sources | winget source reset [[-n] <name>] [<options>]
+  opt -n, --name <name> | Name of the source
+  opt --force | Directly reset the source
+cmd source export | Export current sources | winget source export [[-n] <name>] [<options>]
+  opt -n, --name <name> | Name of the source
+cmd settings | Open settings or set administrator settings | winget settings [<options>]
+  opt --enable <setting> | Enables the specific administrator setting
+  opt --disable <setting> | Disables the specific administrator setting
+cmd settings export | Export settings | winget settings export
+cmd config | Alias of configure | winget config [[-f] <file>] [<options>]
+cmd export | Exports a list of the installed packages | winget export [-o] <output> [<options>]
+  opt -o, --output <file> | File where the result is to be written
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt --include-versions | Include package versions in produced file
+  opt --accept-source-agreements | Accept all source agreements during source operations
+cmd import | Installs all the packages in a file | winget import [-i] <import-file> [<options>]
+  opt -i, --import-file <file> | File describing the packages to install
+  opt --ignore-unavailable | Suppresses errors if the package requested is unavailable
+  opt --ignore-versions | Ignores versions specified in the JSON file and installs the latest available
+  opt --no-upgrade | Skips upgrade if an installed version already exists
+  opt --accept-package-agreements | Accept all license agreements for packages
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --disable-interactivity | Disable interactive prompts
+cmd hash | Helper to hash installer files | winget hash [-f] <file> [<options>]
+  opt -f, --file <path> | File to be hashed
+  opt -m, --msix | Input file will be treated as msix; signature hash will be provided if signed
+cmd validate | Validates a manifest file | winget validate [--manifest] <manifest> [<options>]
+  opt --manifest <path> | The path to the manifest to be validated
+  opt --ignore-warnings | Ignore warnings during manifest validation
+cmd features | Shows the status of experimental features | winget features
+cmd download | Downloads the installer from a given package | winget download [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt -d, --download-directory <dir> | Directory where the installers are downloaded to
+  opt --scope <scope> | Select install scope (user or machine)
+  opt -a, --architecture <arch> | Select the architecture to download
+  opt --installer-type <type> | Select the installer type
+  opt --locale <bcp47> | Locale to use (BCP47 format)
+  opt --platform <platform> | Select the target platform to download for
+  opt --skip-dependencies | Skip processing package dependencies and Windows features
+  opt --ignore-security-hash | Ignore the installer hash check failure
+  opt --accept-package-agreements | Accept all license agreements for packages
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --header <value> | Optional Windows-Package-Manager REST source HTTP header
+cmd pin | Manage package pins | winget pin <subcommand>
+cmd pin add | Add a new pin | winget pin add [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -v, --version <version> | Version to pin; a wildcard can be used as the last version part
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt --blocking | Block from upgrading until the pin is removed
+  opt --installed | Pin a specific installed version
+  opt --force | Direct run the command and continue with non security related issues
+cmd pin list | List current pins | winget pin list [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+cmd pin remove | Remove a specific package pin | winget pin remove [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt --installed | Pin a specific installed version
+cmd pin reset | Reset all pins | winget pin reset [<options>]
+  opt --force | Reset all pins
+  opt -s, --source <name> | Restrict search to the specified source name
+cmd repair | Repairs the selected package | winget repair [[-q] <query>] [<options>]
+  opt -q, --query <text> | The query used to search for a package
+  opt --id <id> | Filter results by id
+  opt --name <name> | Filter results by name
+  opt --moniker <moniker> | Filter results by moniker
+  opt -m, --manifest <file> | The path to the manifest of the package
+  opt -v, --version <version> | Use the specified version; default is the latest version
+  opt -s, --source <name> | Restrict search to the specified source name
+  opt -e, --exact | Find package using exact match
+  opt -i, --interactive | Request interactive repair; user input may be needed
+  opt -h, --silent | Request silent repair
+  opt -o, --log <file> | Log location (if supported)
+  opt --scope <scope> | Select installed package scope filter (user or machine)
+  opt -a, --architecture <arch> | Select the architecture to repair
+  opt --locale <bcp47> | Locale to use (BCP47 format)
+  opt --accept-package-agreements | Accept all license agreements for packages
+  opt --accept-source-agreements | Accept all source agreements during source operations
+  opt --force | Override the installer hash check and other checks
+  opt --ignore-security-hash | Ignore the installer hash check failure
+cmd configure | Configures the system into a desired state | winget configure [[-f] <file>] [<options>]
+  opt -f, --file <path> | The path to the configuration file
+  opt --accept-configuration-agreements | Accept configuration agreements, will not prompt
+  opt --suppress-initial-details | Suppress configuration details at start
+  opt --enable | Enables the configuration processor
+  opt --disable | Disables the configuration processor
+  opt --module-path <path> | Specifies the location to store PowerShell modules
+  opt --processor-path <path> | Specifies the path to a configuration processor
+  opt --history | Show configuration history
+  opt --disable-interactivity | Disable interactive prompts
+cmd configure show | Shows the details of a configuration | winget configure show [[-f] <file>] [<options>]
+  opt -f, --file <path> | The path to the configuration file
+  opt --history | Show configuration history
+  opt --module-path <path> | Specifies the location to store PowerShell modules
+cmd configure validate | Validates a configuration file | winget configure validate [[-f] <file>] [<options>]
+  opt -f, --file <path> | The path to the configuration file
+  opt --module-path <path> | Specifies the location to store PowerShell modules
+cmd configure test | Checks the system against the desired state | winget configure test [[-f] <file>] [<options>]
+  opt -f, --file <path> | The path to the configuration file
+  opt --module-path <path> | Specifies the location to store PowerShell modules
+cmd configure export | Exports the configuration resources | winget configure export [[-o] <output>] [<options>]
+  opt -o, --output <file> | The output file path
+  opt --package-id <id> | The package id to export configuration for
+  opt --all | Export all settings
+  opt --module-path <path> | Specifies the location to store PowerShell modules
+cmd --info | Display general info of the tool | winget --info
+cmd --version | Display the version of the tool | winget --version
+cmd --help | Show help for the tool | winget --help

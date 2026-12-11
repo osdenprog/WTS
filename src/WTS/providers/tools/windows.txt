@@ -1,0 +1,1309 @@
+# Native Windows command-line tools (not CMD built-ins; those are in cmd.txt).
+# Slash style tools use /switches; others use dashes.  Only real switches are listed.
+
+tool cmd | Start a new Windows command interpreter
+opt /c | Run the command and then terminate
+opt /k | Run the command and then remain
+opt /s | Modify the treatment of a string after /c or /k
+opt /q | Turn echo off
+opt /d | Disable execution of AutoRun commands
+opt /a | Output of internal commands is ANSI
+opt /u | Output of internal commands is Unicode
+opt /t:fg | Set the foreground and background colors
+opt /e:on | Enable command extensions
+opt /e:off | Disable command extensions
+opt /v:on | Enable delayed environment variable expansion
+opt /v:off | Disable delayed environment variable expansion
+opt /f:on | Enable file and directory name completion
+opt /? | Show help
+
+tool ipconfig | Show or manage the IP configuration of network adapters
+opt /all | Show full configuration for all adapters
+opt /release | Release the IPv4 address of the adapter
+opt /renew | Renew the IPv4 address of the adapter
+opt /flushdns | Purge the DNS resolver cache
+opt /displaydns | Display the contents of the DNS resolver cache
+opt /registerdns | Refresh DHCP leases and re-register DNS names
+opt /release6 | Release the IPv6 address of the adapter
+opt /renew6 | Renew the IPv6 address of the adapter
+opt /showclassid | Display DHCP class IDs allowed for the adapter
+opt /setclassid | Modify the DHCP class ID
+opt /? | Show help
+
+tool ping | Test reachability of a host with ICMP echo requests
+opt -t | Ping until stopped (Ctrl+C)
+opt -a | Resolve addresses to host names
+opt -n <count> | Number of echo requests to send
+opt -l <size> | Send buffer size
+opt -f | Set the Don't Fragment flag (IPv4)
+opt -i <ttl> | Time To Live
+opt -v <tos> | Type Of Service (IPv4, deprecated)
+opt -r <count> | Record route for count hops (IPv4)
+opt -s <count> | Timestamp for count hops (IPv4)
+opt -j <host-list> | Loose source route along host list (IPv4)
+opt -k <host-list> | Strict source route along host list (IPv4)
+opt -w <ms> | Timeout in milliseconds for each reply
+opt -R | Use the routing header to test the reverse route (IPv6)
+opt -S <srcaddr> | Source address to use
+opt -c <compartment> | Routing compartment identifier
+opt -p | Ping a Hyper-V Network Virtualization provider address
+opt -4 | Force using IPv4
+opt -6 | Force using IPv6
+
+tool netstat | Show network connections, listening ports and statistics
+opt -a | Show all connections and listening ports
+opt -b | Show the executable involved in each connection
+opt -e | Show Ethernet statistics
+opt -f | Show fully qualified domain names for foreign addresses
+opt -n | Show addresses and ports in numerical form
+opt -o | Show the owning process ID of each connection
+opt -p <proto> | Show connections for the protocol (TCP UDP TCPv6 UDPv6)
+opt -r | Show the routing table
+opt -s | Show per-protocol statistics
+opt -t | Show the current connection offload state
+opt -x | Show NetworkDirect connections and listeners
+opt -y | Show the TCP connection template for all connections
+opt <interval> | Redisplay statistics every interval seconds
+
+tool tasklist | List running processes
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /m <module> | List tasks that have the DLL module loaded
+opt /svc | Show services hosted in each process
+opt /apps | Show Microsoft Store apps and their associated processes
+opt /v | Show verbose task information
+opt /fi <filter> | Filter the tasks, for example "imagename eq chrome.exe"
+opt /fo <format> | Output format: TABLE LIST CSV
+opt /nh | Do not show column headers (TABLE and CSV)
+opt /? | Show help
+
+tool taskkill | End one or more processes
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /pid <id> | Process ID to end
+opt /im <name> | Image name to end
+opt /t | Also end child processes (process tree)
+opt /f | Forcefully end the process
+opt /fi <filter> | Filter the tasks to end
+opt /? | Show help
+
+tool robocopy | Robust file copy for files and directory trees
+opt /s | Copy subdirectories, but not empty ones
+opt /e | Copy subdirectories, including empty ones
+opt /lev:<n> | Only copy the top n levels of the source tree
+opt /z | Copy files in restartable mode
+opt /b | Copy files in backup mode
+opt /zb | Use restartable mode, fall back to backup mode on access denied
+opt /j | Copy using unbuffered I/O (good for large files)
+opt /efsraw | Copy all encrypted files in EFS RAW mode
+opt /copy:<flags> | What to copy (D A T S O U); default is DAT
+opt /dcopy:<flags> | What to copy for directories (D A T E X); default is DA
+opt /sec | Copy files with security (same as /copy:DATS)
+opt /copyall | Copy all file information (same as /copy:DATSOU)
+opt /secfix | Fix file security on all files, even skipped ones
+opt /timfix | Fix file times on all files, even skipped ones
+opt /purge | Delete destination files and folders that no longer exist in the source
+opt /mir | Mirror a directory tree (same as /e plus /purge)
+opt /mov | Move files and delete them from the source after copying
+opt /move | Move files and directories and delete them from the source
+opt /a+:<attrs> | Add the given attributes to copied files (R A S H N T)
+opt /a-:<attrs> | Remove the given attributes from copied files
+opt /create | Create a directory tree and zero-length files only
+opt /fat | Create destination files using 8.3 names only
+opt /256 | Turn off very long path (more than 256 characters) support
+opt /mon:<n> | Monitor the source and run again after n more changes
+opt /mot:<m> | Monitor the source and run again in m minutes if changed
+opt /rh:hhmm-hhmm | Run hours when new copies may be started
+opt /pf | Check run hours on a per file basis
+opt /ipg:<n> | Inter-packet gap in milliseconds to free bandwidth
+opt /sj | Copy junctions as junctions instead of the target contents
+opt /sl | Copy symbolic links instead of the target
+opt /mt[:<n>] | Multithreaded copy with n threads (default 8)
+opt /r:<n> | Number of retries on failed copies (default 1 million)
+opt /w:<n> | Wait time between retries in seconds (default 30)
+opt /reg | Save /r and /w values in the registry as defaults
+opt /tbd | Wait for share names to be defined (retry error 67)
+opt /l | List only, do not copy, delete or time-stamp files
+opt /x | Report all extra files, not just those selected
+opt /v | Verbose output, show skipped files
+opt /ts | Include source file time stamps in the output
+opt /fp | Include the full path names of files in the output
+opt /ns | Do not log file sizes
+opt /nc | Do not log file classes
+opt /nfl | Do not log file names
+opt /ndl | Do not log directory names
+opt /np | Do not show the progress percentage
+opt /eta | Show the estimated time of arrival of copied files
+opt /log:<file> | Write the status output to a log file (overwrite)
+opt /log+:<file> | Append the status output to a log file
+opt /tee | Write to the console window as well as the log file
+opt /njh | No job header
+opt /njs | No job summary
+opt /unicode | Write the status output as Unicode
+opt /xo | Exclude older files
+opt /xn | Exclude newer files
+opt /xc | Exclude changed files
+opt /xx | Exclude extra files and directories
+opt /xl | Exclude lonely files and directories
+opt /xf <file> | Exclude files matching the names or paths
+opt /xd <dir> | Exclude directories matching the names or paths
+opt /max:<n> | Maximum file size, exclude larger files
+opt /min:<n> | Minimum file size, exclude smaller files
+opt /maxage:<n> | Maximum file age, exclude older files (days or date)
+opt /minage:<n> | Minimum file age, exclude newer files (days or date)
+opt /is | Include the same files
+opt /it | Include tweaked files
+opt /im | Include modified files (different change time)
+opt /? | Show help
+
+tool xcopy | Copy files and directory trees
+opt /a | Copy only files with the archive attribute set
+opt /m | Copy files with the archive attribute set and clear it
+opt /d[:<date>] | Copy files changed on or after the date (or newer than destination)
+opt /p | Prompt before creating each destination file
+opt /s | Copy directories and subdirectories except empty ones
+opt /e | Copy directories and subdirectories, including empty ones
+opt /v | Verify the size of each new file
+opt /w | Prompt to press a key before copying
+opt /c | Continue copying even if errors occur
+opt /i | Assume the destination is a directory when copying multiple files
+opt /q | Do not display file names while copying
+opt /f | Display full source and destination file names
+opt /l | Display the files that would be copied
+opt /g | Allow copying encrypted files to a destination that does not support it
+opt /h | Also copy hidden and system files
+opt /r | Overwrite read-only files
+opt /t | Create the directory structure but do not copy files
+opt /u | Copy only files that already exist in the destination
+opt /k | Copy attributes (otherwise read-only is reset)
+opt /n | Copy using the generated short names
+opt /o | Copy file ownership and ACL information
+opt /x | Copy file audit settings (implies /o)
+opt /y | Overwrite existing files without prompting
+opt /-y | Prompt before overwriting existing files
+opt /z | Copy networked files in restartable mode
+opt /b | Copy the symbolic link instead of the target
+opt /j | Copy using unbuffered I/O
+opt /exclude:<files> | Exclude files listed in the given files
+opt /? | Show help
+
+tool sfc | System File Checker: scan and repair protected system files
+opt /scannow | Scan all protected files and repair problems
+opt /verifyonly | Scan protected files without repairing
+opt /scanfile=<file> | Scan and repair a specific file
+opt /verifyfile=<file> | Verify a specific file without repairing
+opt /offbootdir=<dir> | Offline boot directory for offline repair
+opt /offwindir=<dir> | Offline Windows directory for offline repair
+opt /offlogfile=<file> | Log file for offline repair
+opt /? | Show help
+
+tool dism | Deployment Image Servicing and Management
+opt /online | Target the running operating system
+opt /image:<path> | Path of the offline Windows image root
+opt /cleanup-image | Perform cleanup or recovery operations on the image
+opt /checkhealth | Check whether the image has been flagged as corrupted
+opt /scanhealth | Scan the image for component store corruption
+opt /restorehealth | Scan and repair the image
+opt /startcomponentcleanup | Clean up superseded components
+opt /resetbase | Reset the base of superseded components (with cleanup)
+opt /get-features | List the features in the image
+opt /enable-feature | Enable a feature in the image
+opt /disable-feature | Disable a feature in the image
+opt /get-packages | List the packages in the image
+opt /add-package | Add a package to the image
+opt /remove-package | Remove a package from the image
+opt /get-drivers | List the drivers in the image
+opt /export-image | Export a copy of an image
+opt /mount-image | Mount an image from a WIM or VHD file
+opt /unmount-image | Unmount a mounted image
+opt /apply-image | Apply an image to a drive
+opt /capture-image | Capture a drive into a new WIM file
+opt /source:<path> | Location of the files needed to restore a feature or image
+opt /limitaccess | Do not contact Windows Update for source files
+opt /norestart | Suppress reboots
+opt /quiet | Suppress all output except errors
+opt /logpath:<file> | Path of the log file
+opt /loglevel:<n> | Log level 1 to 4
+opt /? | Show help
+
+tool chkdsk | Check a disk and display a status report
+opt /f | Fix errors on the disk
+opt /v | Display the name of each file being checked
+opt /r | Locate bad sectors and recover readable information (implies /f)
+opt /x | Force the volume to dismount first (implies /f)
+opt /i | Less vigorous check of index entries (NTFS only)
+opt /c | Skip checking of cycles within the folder structure (NTFS only)
+opt /l[:<size>] | Show or change the log file size (NTFS only)
+opt /b | Re-evaluate bad clusters on the volume (NTFS only, implies /r)
+opt /scan | Run an online scan on the volume (NTFS only)
+opt /forceofflinefix | Bypass online repair and queue offline repair (with /scan)
+opt /perf | Use more resources for a faster scan (with /scan)
+opt /spotfix | Run spot fixing on the volume (NTFS only)
+opt /sdcleanup | Clean up unneeded security descriptor data (NTFS only)
+opt /offlinescanandfix | Run an offline scan and fix on the volume
+opt /freeorphanedchains | Free orphaned cluster chains (FAT/FAT32/exFAT only)
+opt /markclean | Mark the volume clean if no corruption was detected (FAT/FAT32/exFAT)
+opt /? | Show help
+
+tool schtasks | Create, delete, query, change, run and end scheduled tasks
+opt /? | Show help
+cmd /create | Create a new scheduled task
+  opt /sc <type> | Schedule type: MINUTE HOURLY DAILY WEEKLY MONTHLY ONCE ONSTART ONLOGON ONIDLE ONEVENT
+  opt /mo <modifier> | Modifier that refines the schedule type
+  opt /d <days> | Days of the week or month
+  opt /m <months> | Months of the year
+  opt /i <minutes> | Idle time before running an ONIDLE task
+  opt /tn <name> | Task name
+  opt /tr <command> | Program or command the task runs
+  opt /st <time> | Start time (HH:mm)
+  opt /sd <date> | Start date
+  opt /ed <date> | End date
+  opt /ru <user> | User account the task runs as
+  opt /rp <password> | Password of the run-as account
+  opt /rl <level> | Run level: LIMITED or HIGHEST
+  opt /f | Force creation and overwrite an existing task
+  opt /s <system> | Remote system to connect to
+  opt /u <user> | User context for the remote connection
+  opt /p <password> | Password for the user context
+  opt /xml <file> | Create the task from an XML file
+  opt /z | Delete the task after its last run
+  opt /k | Terminate the task at the end time
+  opt /it | Run only when the run-as user is logged on
+  opt /np | Do not store a password (run without logon token)
+  opt /ec <channel> | Event channel for ONEVENT triggers
+cmd /delete | Delete a scheduled task
+  opt /tn <name> | Task name
+  opt /f | Delete without confirmation
+  opt /s <system> | Remote system to connect to
+cmd /query | Display scheduled tasks
+  opt /tn <name> | Task name
+  opt /v | Verbose output
+  opt /fo <format> | Output format: TABLE LIST CSV
+  opt /xml | Display tasks as XML
+  opt /nh | Do not show column headers
+  opt /s <system> | Remote system to connect to
+cmd /change | Change properties of a scheduled task
+  opt /tn <name> | Task name
+  opt /tr <command> | New program or command
+  opt /st <time> | New start time
+  opt /ru <user> | New run-as user
+  opt /rp <password> | New run-as password
+  opt /enable | Enable the task
+  opt /disable | Disable the task
+cmd /run | Run a scheduled task now
+  opt /tn <name> | Task name
+  opt /s <system> | Remote system to connect to
+cmd /end | Stop a running scheduled task
+  opt /tn <name> | Task name
+  opt /s <system> | Remote system to connect to
+cmd /showsid | Show the security identifier of a scheduled task
+  opt /tn <name> | Task name
+
+tool shutdown | Shut down, restart or log off the computer
+opt /s | Shut down the computer
+opt /r | Full shutdown and restart
+opt /g | Full shutdown and restart, then restart registered applications
+opt /a | Abort a pending shutdown
+opt /p | Turn off the local computer with no timeout or warning
+opt /h | Hibernate the local computer
+opt /e | Document the reason for an unexpected shutdown
+opt /o | Go to the advanced boot options menu and restart (with /r)
+opt /hybrid | Shut down and prepare for fast startup (with /s)
+opt /fw | Set the firmware to enter the setup UI on next boot
+opt /m <computer> | Target remote computer
+opt /t <seconds> | Time before shutdown (default 30)
+opt /d <p:u:xx> | Reason code for the shutdown
+opt /c <comment> | Comment on the reason for the shutdown
+opt /f | Force running applications to close
+opt /i | Display the graphical user interface
+opt /soft | Do not force applications to close
+opt /l | Log off the current user
+opt /? | Show help
+
+tool net | Manage users, groups, shares, services and network resources
+opt /? | Show help
+cmd user | Add, change or show local user accounts
+  opt /add | Add a user account
+  opt /delete | Delete a user account
+  opt /domain | Perform the operation on the domain controller
+  opt /active:yes | Activate or deactivate the account
+  opt /passwordreq:no | Whether a password is required
+  opt /comment:<text> | Add a comment for the account
+cmd localgroup | Add, change or show local groups
+  opt /add | Add a group or a member to a group
+  opt /delete | Delete a group or a member from a group
+  opt /domain | Perform the operation on the domain controller
+cmd group | Add, change or show groups on a domain controller
+  opt /add | Add a group
+  opt /delete | Delete a group
+  opt /domain | Perform the operation on the domain controller
+cmd share | Create, delete or show shared resources
+  opt /delete | Stop sharing the resource
+  opt /grant:<user>,<perm> | Grant a user permission to the share
+  opt /remark:<text> | Add a comment to the share
+  opt /users:<n> | Maximum number of simultaneous users
+  opt /cache:<mode> | Offline caching mode
+cmd use | Connect to or disconnect from a shared resource
+  opt /delete | Disconnect the connection
+  opt /persistent:yes | Keep the connection after logoff
+  opt /persistent:no | Do not keep the connection after logoff
+  opt /user:<name> | Connect as the given user
+  opt /savecred | Store the supplied credentials
+cmd view | Show computers and shared resources of a computer
+  opt /all | Also show administrative shares
+  opt /domain | Show computers in the domain
+cmd start | Start a service
+cmd stop | Stop a service
+  opt /y | Confirm stopping dependent services
+cmd pause | Pause a service
+cmd continue | Resume a paused service
+cmd accounts | Show or change password and logon requirements
+  opt /forcelogoff:<min> | Minutes before forcing logoff of expired users
+  opt /minpwlen:<n> | Minimum password length
+  opt /maxpwage:<days> | Maximum password age
+  opt /minpwage:<days> | Minimum password age
+  opt /uniquepw:<n> | Number of unique passwords remembered
+  opt /domain | Perform the operation on the domain controller
+cmd config | Show or change configurable services
+cmd config server | Show or change settings of the Server service
+cmd config workstation | Show or change settings of the Workstation service
+cmd session | List or disconnect sessions with the computer
+  opt /delete | Disconnect the session
+  opt /list | Show the session list
+cmd time | Synchronize or show the time of a computer
+  opt /domain | Use the domain time server
+  opt /set | Synchronize with the time server
+  opt /y | Confirm the time change
+cmd statistics | Show statistics of the Workstation or Server service
+cmd send | Send a message to another user or computer
+cmd file | Show open shared files or close them
+  opt /close | Close a shared file
+cmd print | Show or manage print jobs
+  opt /delete | Cancel a print job
+  opt /hold | Hold a print job
+  opt /release | Release a held print job
+cmd name | Add or delete a messaging name
+  opt /add | Add a messaging name
+  opt /delete | Delete a messaging name
+cmd computer | Add or delete computers in a domain database
+  opt /add | Add the computer to the domain
+  opt /delete | Remove the computer from the domain
+
+tool sc | Service Control: query and configure services
+cmd query | Show the status of a service or enumerate services
+  opt type= <type> | Type of services to enumerate (driver service all)
+  opt state= <state> | State of services to enumerate (inactive all)
+  opt bufsize= <n> | Enumeration buffer size
+cmd queryex | Show extended status of a service
+  opt type= <type> | Type of services to enumerate
+  opt state= <state> | State of services to enumerate
+cmd start | Start a service
+cmd stop | Send a STOP request to a service
+cmd pause | Send a PAUSE request to a service
+cmd continue | Send a CONTINUE request to a service
+cmd config | Change the configuration of a service
+  opt type= <type> | Service type
+  opt start= <mode> | Start type: boot system auto demand disabled delayed-auto
+  opt binPath= <path> | Path to the service binary
+  opt obj= <account> | Account the service runs as
+  opt DisplayName= <name> | Display name of the service
+  opt depend= <names> | Dependencies, separated by slash
+  opt password= <pw> | Password of the service account
+cmd create | Create a service entry in the registry
+  opt type= <type> | Service type
+  opt start= <mode> | Start type: boot system auto demand disabled delayed-auto
+  opt binPath= <path> | Path to the service binary
+  opt obj= <account> | Account the service runs as
+  opt DisplayName= <name> | Display name of the service
+  opt depend= <names> | Dependencies, separated by slash
+cmd delete | Delete a service from the registry
+cmd description | Change the description of a service
+cmd failure | Change the actions taken on service failure
+cmd qc | Show the configuration of a service
+cmd qdescription | Show the description of a service
+cmd qfailure | Show the failure actions of a service
+cmd sdshow | Show the security descriptor of a service
+cmd sdset | Set the security descriptor of a service
+cmd interrogate | Send an INTERROGATE request to a service
+
+tool reg | Read and change the registry from the command line
+opt /? | Show help
+cmd add | Add a key or value to the registry
+  opt /v <name> | Value name to add
+  opt /ve | Add the empty (default) value
+  opt /t <type> | Value type (REG_SZ REG_DWORD REG_BINARY REG_MULTI_SZ ...)
+  opt /d <data> | Value data
+  opt /s <sep> | Separator for REG_MULTI_SZ data
+  opt /f | Overwrite without prompting
+  opt /reg:32 | Use the 32-bit registry view
+  opt /reg:64 | Use the 64-bit registry view
+cmd delete | Delete a key or value from the registry
+  opt /v <name> | Value name to delete
+  opt /ve | Delete the empty (default) value
+  opt /va | Delete all values under the key
+  opt /f | Delete without prompting
+  opt /reg:32 | Use the 32-bit registry view
+  opt /reg:64 | Use the 64-bit registry view
+cmd query | Query keys and values
+  opt /v <name> | Value name to query
+  opt /ve | Query the empty (default) value
+  opt /s | Query all subkeys and values recursively
+  opt /se <sep> | Separator for REG_MULTI_SZ values
+  opt /f <pattern> | Data or key name pattern to search for
+  opt /k | Search key names only
+  opt /d | Search data only
+  opt /c | Case sensitive search
+  opt /e | Match exactly
+  opt /t <type> | Value type filter
+  opt /reg:32 | Use the 32-bit registry view
+  opt /reg:64 | Use the 64-bit registry view
+cmd copy | Copy a key to another location
+  opt /s | Copy all subkeys and values
+  opt /f | Overwrite without prompting
+cmd save | Save a copy of a key to a hive file
+  opt /y | Overwrite the file without prompting
+cmd restore | Write saved hive data back to a key
+cmd load | Load a hive file into a temporary key
+cmd unload | Unload a temporary hive key
+cmd compare | Compare two keys or values
+  opt /v <name> | Value name to compare
+  opt /ve | Compare the empty (default) value
+  opt /s | Compare all subkeys and values
+  opt /oa | Output all differences and matches
+  opt /od | Output only differences (default)
+  opt /os | Output only matches
+  opt /on | Output nothing
+cmd export | Export a key to a .reg file
+  opt /y | Overwrite the file without prompting
+cmd import | Import a .reg file into the registry
+cmd flags | Show or set the flags of a key
+
+tool findstr | Search for text strings in files
+opt /b | Match the pattern at the beginning of a line
+opt /e | Match the pattern at the end of a line
+opt /l | Treat search strings literally
+opt /r | Treat search strings as regular expressions (default)
+opt /s | Search subdirectories
+opt /i | Case-insensitive search
+opt /x | Print lines that match exactly
+opt /v | Print only lines that do not match
+opt /n | Print the line number before each line
+opt /m | Print only file names that contain a match
+opt /o | Print the character offset before each line
+opt /p | Skip files with non-printable characters
+opt /off | Do not skip files with the offline attribute set
+opt /offline | Do not skip files with the offline attribute set
+opt /a:<attr> | Color attributes for output (two hex digits)
+opt /f:<file> | Read the file list from a file
+opt /c:<string> | Use the string as a literal search string
+opt /g:<file> | Read search strings from a file
+opt /d:<dirs> | Search a semicolon-delimited list of directories
+opt /? | Show help
+
+tool where | Locate files that match a search pattern
+opt /r <dir> | Search recursively starting at the directory
+opt /q | Quiet mode, only return an exit code
+opt /f | Display the matched file name in quotes
+opt /t | Display file size and last modified time
+opt /? | Show help
+
+tool attrib | Show or change file attributes
+opt +r | Set the read-only attribute
+opt -r | Clear the read-only attribute
+opt +a | Set the archive attribute
+opt -a | Clear the archive attribute
+opt +s | Set the system attribute
+opt -s | Clear the system attribute
+opt +h | Set the hidden attribute
+opt -h | Clear the hidden attribute
+opt +i | Set the not content indexed attribute
+opt -i | Clear the not content indexed attribute
+opt /s | Process matching files in the directory tree
+opt /d | Process directories as well
+opt /l | Work on the attributes of the symbolic link itself
+opt /? | Show help
+
+tool icacls | Show or change file and folder access control lists
+opt /grant <sid>:<perm> | Grant specified user access rights
+opt /deny <sid>:<perm> | Explicitly deny specified user access rights
+opt /remove <sid> | Remove all occurrences of the SID from the ACL
+opt /reset | Replace ACLs with the default inherited ACLs
+opt /save <file> | Store the ACLs of matching files in a file
+opt /restore <file> | Apply stored ACLs to files in the directory
+opt /setowner <user> | Change the owner of all matching names
+opt /findsid <sid> | Find files whose ACL mentions the SID
+opt /verify | Find files whose ACL is not canonical
+opt /substitute <old> <new> | Substitute a SID in the ACL
+opt /t | Operate on all matching files and directories below
+opt /c | Continue on file errors
+opt /l | Work on a symbolic link itself
+opt /q | Suppress success messages
+opt /setintegritylevel <level> | Set the integrity level (L M H)
+opt /inheritance:e | Enable inheritance
+opt /inheritance:d | Disable inheritance and copy the ACEs
+opt /inheritance:r | Remove all inherited ACEs
+opt /? | Show help
+
+tool takeown | Take ownership of a file or directory
+opt /f <name> | File or directory name
+opt /a | Give ownership to the Administrators group
+opt /r | Recurse into the directory and its subdirectories
+opt /d <Y or N> | Default answer when the user lacks list permission
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /skipsl | Do not follow symbolic links
+opt /? | Show help
+
+tool nslookup | Query DNS name servers
+opt -type=<type> | Set the query type (A AAAA MX NS TXT SOA PTR ANY ...)
+opt -querytype=<type> | Same as -type
+opt -debug | Print debugging information
+opt -nodebug | Do not print debugging information
+opt -d2 | Print exhaustive debugging information
+opt -domain=<name> | Set the default domain name
+opt -srchlist=<list> | Set the domain search list
+opt -root=<server> | Set the root server
+opt -retry=<n> | Set the number of retries
+opt -timeout=<n> | Set the initial timeout in seconds
+opt -port=<n> | Set the name server port
+opt -class=<class> | Set the query class (IN CH HS ANY)
+opt -recurse | Ask for a recursive answer
+opt -norecurse | Do not ask for a recursive answer
+opt -vc | Always use a virtual circuit (TCP)
+opt -novc | Do not use a virtual circuit
+opt -fail | Try the next server on SERVFAIL
+opt -nofail | Do not try the next server on SERVFAIL
+opt -ignoretc | Ignore packet truncation errors
+opt -noignoretc | Do not ignore packet truncation errors
+opt -search | Use the domain search list
+opt -nosearch | Do not use the domain search list
+opt -defname | Append the default domain name to a single-label query
+opt -nodefname | Do not append the default domain name
+
+tool tracert | Trace the route to a host
+opt -d | Do not resolve addresses to host names
+opt -h <max_hops> | Maximum number of hops to search for the target
+opt -j <host-list> | Loose source route along the host list (IPv4)
+opt -w <ms> | Timeout in milliseconds for each reply
+opt -R | Trace the round-trip path (IPv6)
+opt -S <srcaddr> | Source address to use (IPv6)
+opt -4 | Force using IPv4
+opt -6 | Force using IPv6
+
+tool pathping | Trace a route and report packet loss at each hop
+opt -g <host-list> | Loose source route along the host list
+opt -h <max_hops> | Maximum number of hops to search for the target
+opt -i <address> | Use the specified source address
+opt -n | Do not resolve addresses to host names
+opt -p <ms> | Wait between pings in milliseconds
+opt -q <n> | Number of queries per hop
+opt -w <ms> | Timeout in milliseconds for each reply
+opt -T | Attach a layer-2 priority tag to packets
+opt -R | Test whether each hop is RSVP aware
+opt -4 | Force using IPv4
+opt -6 | Force using IPv6
+
+tool arp | Show and change the ARP cache
+opt -a | Display current ARP entries
+opt -g | Same as -a
+opt -v | Display ARP entries in verbose mode
+opt -d | Delete the host entry
+opt -s | Add a static host entry
+opt -N <ifaddr> | Display ARP entries for the network interface
+
+tool route | Show and change the IP routing table
+opt -f | Clear the routing table of all gateway entries
+opt -p | Make a route persistent across reboots
+opt -4 | Force using IPv4
+opt -6 | Force using IPv6
+cmd print | Print the routing table
+cmd add | Add a route
+cmd delete | Delete a route
+cmd change | Modify an existing route
+
+tool getmac | Show the MAC addresses of network adapters
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /fo <format> | Output format: TABLE LIST CSV
+opt /nh | Do not show column headers
+opt /v | Verbose output
+opt /? | Show help
+
+tool hostname | Show the name of the computer
+
+tool whoami | Show user, group and privilege information
+opt /upn | Show the user name in UPN format
+opt /fqdn | Show the user name in fully qualified domain name format
+opt /logonid | Show the logon ID of the current user
+opt /user | Show the current user name and SID
+opt /groups | Show the groups of the current user
+opt /claims | Show the claims of the current user
+opt /priv | Show the privileges of the current user
+opt /fo <format> | Output format: TABLE LIST CSV
+opt /all | Show all user, group and privilege information
+opt /nh | Do not show column headers
+opt /? | Show help
+
+tool systeminfo | Show detailed configuration of the computer and OS
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /fo <format> | Output format: TABLE LIST CSV
+opt /nh | Do not show column headers
+opt /? | Show help
+
+tool wmic | Windows Management Instrumentation command line (deprecated)
+opt /format:<fmt> | Format the output (list table csv htable)
+opt /node:<name> | Target computer
+opt /output:<file> | Redirect output to a file
+opt /? | Show help
+cmd alias | List the aliases available
+cmd bios | BIOS information
+cmd cpu | Processor information
+cmd diskdrive | Physical disk drive information
+cmd logicaldisk | Logical disk (volume) information
+cmd os | Operating system information
+cmd process | Process management
+cmd product | Installed MSI products
+cmd service | Service management
+cmd get | Retrieve properties of an alias, for example "cpu get name"
+cmd where | Filter instances with a condition
+cmd call | Call a method of the alias, for example "process call create"
+
+tool powercfg | Control power settings and report power diagnostics
+opt /? | Show help
+cmd /list | List all power schemes
+cmd /query | Show the contents of a power scheme
+cmd /change | Modify a setting in the current power scheme
+cmd /setactive | Make a power scheme active
+cmd /getactivescheme | Show the active power scheme
+cmd /hibernate | Enable or disable hibernation
+cmd /h | Same as /hibernate
+cmd /a | Report the sleep states available on the system
+cmd /batteryreport | Generate a battery usage report
+cmd /energy | Analyze the system for common energy-efficiency problems
+cmd /sleepstudy | Generate a diagnostic system power transition report
+cmd /requests | Show power requests that keep the system awake
+cmd /devicequery | Return a list of devices that meet the criteria
+cmd /lastwake | Show what woke the system from the last sleep
+cmd /waketimers | List active wake timers
+cmd /aliases | List all aliases and their GUIDs
+cmd /export | Export a power scheme to a file
+cmd /import | Import a power scheme from a file
+cmd /delete | Delete a power scheme
+cmd /duplicatescheme | Duplicate a power scheme
+cmd /setacvalueindex | Set a value for a setting while on AC power
+cmd /setdcvalueindex | Set a value for a setting while on battery
+
+tool netsh | Network shell: configure network components
+opt /? | Show help
+cmd wlan show profiles | List saved wireless profiles
+cmd wlan show interfaces | Show the state of wireless interfaces
+cmd wlan show networks | List visible wireless networks
+cmd wlan show drivers | Show wireless driver capabilities
+cmd wlan show profile | Show one wireless profile, for example name="X" key=clear
+cmd wlan connect | Connect to a wireless network profile
+cmd wlan disconnect | Disconnect from the wireless network
+cmd wlan delete profile | Delete a wireless profile
+cmd wlan export profile | Export wireless profiles to XML files
+cmd wlan add profile | Add a wireless profile from an XML file
+cmd wlan show wlanreport | Generate a wireless LAN report
+cmd interface ip show config | Show the IP configuration of interfaces
+cmd interface ip set address | Set a static IP address, mask and gateway
+cmd interface ip set dns | Set the DNS server of an interface
+cmd interface ip show address | Show IP addresses of interfaces
+cmd interface show interface | List network interfaces and their state
+cmd interface set interface | Enable or disable an interface
+cmd int ip reset | Reset the TCP/IP stack to its default state
+cmd advfirewall show allprofiles | Show the firewall settings of all profiles
+cmd advfirewall set allprofiles state on | Turn the firewall on for all profiles
+cmd advfirewall set allprofiles state off | Turn the firewall off for all profiles
+cmd advfirewall reset | Reset the firewall policy to the default
+cmd advfirewall firewall add rule | Add a firewall rule
+cmd advfirewall firewall delete rule | Delete a firewall rule
+cmd advfirewall firewall show rule | Show firewall rules
+cmd winsock reset | Reset the Winsock catalog
+cmd winsock show catalog | Show the Winsock catalog
+cmd winhttp show proxy | Show the WinHTTP proxy settings
+cmd winhttp set proxy | Set the WinHTTP proxy
+cmd winhttp reset proxy | Reset the WinHTTP proxy to direct access
+cmd winhttp import proxy | Import proxy settings from Internet Explorer
+
+tool diskpart | Disk partitioning utility (interactive or with /s script)
+opt /s <script> | Run a script of diskpart commands
+opt /? | Show help
+cmd list disk | List all disks
+cmd list volume | List all volumes
+cmd list partition | List partitions of the selected disk
+cmd select disk | Select a disk by number
+cmd select volume | Select a volume by number or letter
+cmd select partition | Select a partition by number
+cmd detail disk | Show details of the selected disk
+cmd clean | Remove all partition and volume info from the disk
+cmd clean all | Zero every sector of the disk
+cmd convert gpt | Convert the disk to GPT
+cmd convert mbr | Convert the disk to MBR
+cmd create partition primary | Create a primary partition
+cmd create partition efi | Create an EFI system partition
+cmd format | Format the selected volume, for example fs=ntfs quick
+cmd assign | Assign a drive letter or mount point
+cmd remove | Remove a drive letter or mount point
+cmd active | Mark the selected partition as active
+cmd attributes disk | Show or set disk attributes, for example clear readonly
+cmd extend | Extend the selected volume
+cmd shrink | Shrink the selected volume
+cmd exit | Leave diskpart
+
+tool format | Format a disk
+opt /fs:<type> | File system: FAT FAT32 exFAT NTFS ReFS UDF
+opt /v:<label> | Volume label
+opt /q | Quick format
+opt /p:<n> | Zero every sector n times
+opt /c | Enable file and folder compression (NTFS only)
+opt /x | Force the volume to dismount first
+opt /r:<rev> | Specify a UDF revision
+opt /d | Duplicate metadata (UDF only)
+opt /l | Use large file record segments (NTFS only)
+opt /a:<size> | Allocation unit size
+opt /f:<size> | Size of the floppy disk to format
+opt /t:<tracks> | Tracks per disk side
+opt /n:<sectors> | Sectors per track
+opt /s | Make a bootable disk (legacy)
+opt /? | Show help
+
+tool fsutil | File system utility
+cmd file | File specific commands (createnew, queryfileid, layout ...)
+cmd file createnew | Create a file of the given size filled with zeros
+cmd file queryfileid | Query the file ID of a file
+cmd volume | Volume commands (diskfree, dismount ...)
+cmd volume diskfree | Show free space of a volume
+cmd volume dismount | Dismount a volume
+cmd fsinfo | File system information (drives, volumeinfo, ntfsinfo ...)
+cmd fsinfo drives | List all drives
+cmd fsinfo volumeinfo | Show volume information
+cmd fsinfo ntfsinfo | Show NTFS specific volume information
+cmd behavior | Query or set file system behavior
+cmd behavior query | Query a file system behavior setting
+cmd behavior set | Set a file system behavior, for example disable8dot3
+cmd dirty | Query or set the dirty bit of a volume
+cmd dirty query | Query whether the volume is dirty
+cmd usn | USN journal commands
+cmd usn queryjournal | Query the USN journal
+cmd usn deletejournal | Delete the USN journal
+cmd sparse | Sparse file commands
+cmd sparse setflag | Mark a file as sparse
+cmd reparsepoint | Reparse point commands
+cmd reparsepoint query | Query a reparse point
+cmd hardlink | Hard link commands
+cmd hardlink create | Create a hard link
+cmd hardlink list | List the hard links of a file
+cmd 8dot3name | Manage 8.3 short names
+cmd 8dot3name query | Query the 8.3 name setting
+cmd 8dot3name strip | Strip 8.3 names from a directory tree
+
+tool bcdedit | Edit boot configuration data
+opt /store <file> | Use a specific BCD store
+opt /v | Show entry identifiers in full instead of well-known names
+opt /? | Show help
+cmd /enum | List entries in the store
+cmd /set | Set an entry option value
+cmd /create | Create a new entry
+cmd /delete | Delete an entry
+cmd /copy | Copy an entry
+cmd /export | Export the store to a file
+cmd /import | Import the store from a file
+cmd /timeout | Set the boot manager timeout in seconds
+cmd /default | Set the default boot entry
+cmd /bootsequence | Set the one-time boot sequence
+cmd /displayorder | Set the display order of entries
+
+tool driverquery | List installed device drivers
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /fo <format> | Output format: TABLE LIST CSV
+opt /nh | Do not show column headers
+opt /si | Show signed driver information
+opt /v | Verbose output
+opt /? | Show help
+
+tool gpupdate | Refresh Group Policy settings
+opt /force | Reapply all policy settings
+opt /target:<user or computer> | Refresh only the user or the computer policy
+opt /wait:<seconds> | Seconds to wait for policy processing
+opt /logoff | Log off after refresh if required
+opt /boot | Restart after refresh if required
+opt /sync | Make the next foreground policy application synchronous
+opt /? | Show help
+
+tool gpresult | Show Group Policy results for a user or computer
+opt /r | Display summary RSoP data
+opt /v | Display verbose policy information
+opt /z | Display all available policy information
+opt /h <file> | Save the report in HTML format
+opt /x <file> | Save the report in XML format
+opt /scope <user or computer> | Show only user or computer settings
+opt /user <name> | Target user name
+opt /s <system> | Remote system to connect to
+opt /? | Show help
+
+tool cipher | Show or change encryption of folders and files on NTFS
+opt /e | Encrypt the specified folders
+opt /d | Decrypt the specified folders
+opt /s:<dir> | Perform the operation on the folder and its subfolders
+opt /a | Perform the operation on files as well as directories
+opt /u | Update the file encryption key of encrypted files
+opt /n | Prevent keys from being updated (with /u)
+opt /c | Display information on the encrypted file
+opt /k | Create a new certificate and key for use with EFS
+opt /r:<name> | Generate an EFS recovery key and certificate
+opt /w:<dir> | Remove data from available unused disk space
+opt /x | Back up the EFS certificate and keys to a file
+opt /h | Display files with hidden or system attributes
+opt /i | Continue performing the operation even after errors
+opt /f | Force encryption or decryption of all specified objects
+opt /q | Report only essential information
+opt /? | Show help
+
+tool certutil | Certificate and CA utility
+cmd -hashfile | Show the hash of a file (MD5 SHA1 SHA256 ...)
+cmd -encode | Encode a file to Base64
+cmd -decode | Decode a Base64 file
+cmd -urlcache | Display or delete URL cache entries
+  opt -f | Force fetching a URL and update the cache
+  opt -split | Split embedded ASN.1 elements and save to files
+cmd -verify | Verify a certificate, CRL or chain
+cmd -dump | Dump the configuration or a file
+cmd -viewstore | Dump a certificate store
+cmd -addstore | Add a certificate to a store
+cmd -delstore | Delete a certificate from a store
+
+tool curl | Transfer data from or to a server with URLs
+opt -o, --output <file> | Write output to a file instead of stdout
+opt -O, --remote-name | Write output to a file named like the remote file
+opt -L, --location | Follow redirects
+opt -I, --head | Show only the document headers
+opt -X, --request <method> | Request method to use
+opt -H, --header <header> | Extra header to send
+opt -d, --data <data> | HTTP POST data
+opt -F, --form <name=content> | Multipart form data
+opt -u, --user <user:password> | Server user and password
+opt -k, --insecure | Allow insecure server connections
+opt -s, --silent | Silent mode
+opt -S, --show-error | Show errors even with -s
+opt -v, --verbose | Make the operation more talkative
+opt -i, --include | Include response headers in the output
+opt -f, --fail | Fail silently on HTTP errors
+opt --retry <n> | Retry the request n times on transient errors
+opt -m, --max-time <seconds> | Maximum time allowed for the transfer
+opt --connect-timeout <seconds> | Maximum time allowed for the connection
+opt --compressed | Request a compressed response
+opt -b, --cookie <data> | Send cookies from a string or file
+opt -c, --cookie-jar <file> | Write cookies to a file after the operation
+opt -A, --user-agent <name> | User-Agent to send to the server
+opt -e, --referer <url> | Referrer URL
+opt -w, --write-out <format> | Output information after a completed transfer
+opt -x, --proxy <url> | Use a proxy
+opt -T, --upload-file <file> | Transfer a local file to the URL
+opt -#, --progress-bar | Display a progress bar instead of the meter
+opt -h, --help | Show help
+
+tool tar | Archive utility (bsdtar) to create, extract and list archives
+opt -c, --create | Create a new archive
+opt -x, --extract | Extract files from an archive
+opt -t, --list | List the contents of an archive
+opt -f, --file <archive> | Archive file name
+opt -v, --verbose | Verbose output
+opt -z, --gzip | Filter the archive through gzip
+opt -j, --bzip2 | Filter the archive through bzip2
+opt -J, --xz | Filter the archive through xz
+opt --zstd | Filter the archive through zstd
+opt -a | Choose the compression from the archive file suffix
+opt -C, --directory <dir> | Change to the directory before processing
+opt --exclude <pattern> | Skip files matching the pattern
+opt -T <file> | Read the list of files from a file
+opt -r | Append files to the end of an archive
+opt -u | Append files that are newer than the archive entries
+opt -k | Do not overwrite existing files
+opt -p | Restore permissions when extracting
+opt -P | Do not strip leading slashes from file names
+opt -O | Write extracted data to stdout
+opt -h, -L | Follow symbolic links
+opt -m | Do not restore modification times
+opt -l | Fail if not all links are archived
+opt -s <pattern> | Modify file names with a substitution
+opt -n | Do not recurse into directories
+opt --strip-components <n> | Strip n leading path components when extracting
+opt --version | Show the version
+opt -? | Show help
+
+tool ssh | OpenSSH remote login client
+opt -p <port> | Port to connect to
+opt -i <identity_file> | Private key file to use
+opt -l <user> | User to log in as
+opt -L <spec> | Forward a local port to a remote address
+opt -R <spec> | Forward a remote port to a local address
+opt -D <port> | Dynamic SOCKS port forwarding
+opt -N | Do not execute a remote command
+opt -f | Go to the background before command execution
+opt -v | Verbose mode
+opt -vv | More verbose mode
+opt -q | Quiet mode
+opt -T | Disable pseudo-terminal allocation
+opt -t | Force pseudo-terminal allocation
+opt -A | Enable agent forwarding
+opt -X | Enable X11 forwarding
+opt -Y | Enable trusted X11 forwarding
+opt -J <host> | Connect through a jump host
+opt -o <option> | Give an option in config file format
+opt -F <config_file> | Use an alternative per-user config file
+opt -E <log_file> | Append debug logs to a file
+opt -4 | Use IPv4 only
+opt -6 | Use IPv6 only
+opt -C | Request compression
+opt -g | Allow remote hosts to connect to forwarded local ports
+opt -K | Enable GSSAPI authentication and delegation
+opt -M | Place the client in master mode for connection sharing
+opt -S <ctl_path> | Location of the control socket for connection sharing
+opt -W <host:port> | Forward stdin and stdout to host and port
+opt -w <local:remote> | Request tunnel device forwarding
+opt -b <bind_address> | Local address to bind to
+opt -c <cipher> | Cipher specification
+opt -m <mac> | MAC algorithm specification
+
+tool scp | Secure copy of files over SSH
+opt -P <port> | Port to connect to
+opt -r | Copy directories recursively
+opt -i <identity_file> | Private key file to use
+opt -p | Preserve modification times, access times and modes
+opt -q | Quiet mode
+opt -v | Verbose mode
+opt -C | Enable compression
+opt -l <limit> | Limit the bandwidth in Kbit/s
+opt -o <option> | Give an option in ssh config format
+opt -F <config_file> | Use an alternative ssh config file
+opt -J <host> | Connect through a jump host
+opt -3 | Copy between two remote hosts through the local host
+opt -4 | Use IPv4 only
+opt -6 | Use IPv6 only
+opt -B | Batch mode, never prompt for passwords
+opt -T | Disable strict filename checking
+opt -S <program> | Program to use for the encrypted connection
+opt -c <cipher> | Cipher to use for encrypting the data
+opt -d | Preserve directories when the target is not one
+
+tool wsl | Windows Subsystem for Linux
+opt -l, --list | List distributions
+opt -v, --verbose | Show detailed information (with --list)
+opt -d, --distribution <name> | Run the specified distribution
+opt -u, --user <name> | Run as the specified user
+opt --install | Install a distribution
+opt --update | Update the WSL package
+opt --shutdown | Terminate all running distributions and the WSL VM
+opt -t, --terminate <name> | Terminate the specified distribution
+opt -s, --set-default <name> | Set the default distribution
+opt --set-version <name> <n> | Change the WSL version of a distribution
+opt --set-default-version <n> | Change the default install version
+opt --unregister <name> | Unregister and delete a distribution
+opt --export <name> <file> | Export a distribution to a tar file
+opt --import <name> <dir> <file> | Import a tar file as a new distribution
+opt --status | Show the WSL status
+opt --version | Show the WSL version information
+opt -e, --exec <command> | Execute a command without the default shell
+opt --cd <dir> | Set the working directory
+opt --system | Start a shell in the system distribution
+opt --mount <disk> | Attach and mount a physical disk
+opt --unmount [disk] | Unmount a disk or all disks
+opt -o, --online | Show available distributions to install (with --list)
+opt --help | Show help
+
+tool mstsc | Remote Desktop Connection client
+opt /v:<server> | Remote computer to connect to
+opt /admin | Connect to the admin session
+opt /f | Start in full-screen mode
+opt /w:<width> | Width of the window
+opt /h:<height> | Height of the window
+opt /public | Run in public mode
+opt /multimon | Use the same monitor layout as the local session
+opt /span | Match the remote width and height with the local desktop
+opt /edit | Edit an .rdp file
+opt /prompt | Prompt for credentials
+opt /restrictedAdmin | Connect in Restricted Administrator mode
+opt /remoteGuard | Connect using Remote Credential Guard
+opt /? | Show help
+
+tool explorer | Open the Windows file manager
+opt /e | Open in the Windows Explorer view with folder tree
+opt /n | Open a new window even if one is already open
+opt /root,<path> | Open with the specified path as the root
+opt /select,<file> | Open the folder and select the file
+
+tool notepad | Open the Notepad text editor
+
+tool calc | Open the Calculator
+
+tool mmc | Microsoft Management Console
+opt /a | Open in author mode
+opt /32 | Run the 32-bit version
+opt /64 | Run the 64-bit version
+
+tool regedit | Registry Editor
+opt /s | Import a .reg file silently
+opt /e <file> | Export the registry or a key to a file
+opt /i | Import silently (compatibility, same as /s)
+opt /a <file> | Export in the legacy ANSI format
+
+tool msiexec | Windows Installer
+opt /i <package> | Install or configure a product
+opt /x <package> | Uninstall a product
+opt /a <package> | Perform an administrative install
+opt /f <package> | Repair a product
+opt /p <patch> | Apply a patch
+opt /q | Quiet mode, set the user interface level
+opt /qn | No user interface
+opt /qb | Basic user interface
+opt /passive | Unattended mode, progress bar only
+opt /quiet | Quiet mode, no user interaction
+opt /l*v <file> | Write a verbose log to the file
+opt /norestart | Do not restart after the installation
+opt /promptrestart | Prompt the user for restart if necessary
+opt /forcerestart | Always restart after the installation
+opt /? | Show help
+
+tool expand | Expand compressed (cabinet) files
+opt -r | Rename expanded files
+opt -d | Display the file directory of the cabinet
+opt -f:<files> | Files to expand from a cabinet
+opt -i | Ignore directory structure
+opt -? | Show help
+
+tool compact | Show or change NTFS compression of files and directories
+opt /c | Compress the specified files
+opt /u | Uncompress the specified files
+opt /s | Process files in the given directory and all subdirectories
+opt /a | Display files with the hidden or system attributes
+opt /i | Continue even after errors
+opt /f | Force compression even of already compressed files
+opt /q | Report only the most essential information
+opt /exe:<algo> | Use the compression algorithm (XPRESS4K XPRESS8K XPRESS16K LZX)
+opt /compactos:<mode> | Set or query the system compression state (query always never)
+opt /? | Show help
+
+tool sort | Sort the lines of input
+opt /r | Reverse the sort order
+opt /+<n> | Sort starting at character position n
+opt /m <kb> | Main memory to use, in KB
+opt /l <locale> | Overrides the system locale
+opt /rec <n> | Maximum characters in a record
+opt /t <dir> | Directory for temporary working storage
+opt /o <file> | Output file
+opt /? | Show help
+
+tool find | Search for a text string in files
+opt /v | Display lines that do not contain the string
+opt /c | Display only the count of matching lines
+opt /n | Display line numbers
+opt /i | Ignore the case
+opt /off | Do not skip files with the offline attribute set
+opt /? | Show help
+
+tool fc | Compare two files and show the differences
+opt /a | Display only the first and last lines of each set of differences
+opt /b | Binary comparison
+opt /c | Ignore the case
+opt /l | Compare files as ASCII text
+opt /lb<n> | Set the line buffer to n lines
+opt /n | Display line numbers in ASCII comparison
+opt /off | Do not skip files with the offline attribute set
+opt /t | Do not expand tabs to spaces
+opt /u | Compare files as Unicode text
+opt /w | Compress white space for comparison
+opt /<nnnn> | Number of consecutive lines that must match after a mismatch
+opt /? | Show help
+
+tool comp | Compare the contents of two files byte by byte
+opt /d | Display differences in decimal format
+opt /a | Display differences as characters
+opt /l | Display the line numbers of differences
+opt /n=<number> | Compare only the first n lines of each file
+opt /c | Ignore the case of ASCII letters
+opt /off | Do not skip files with the offline attribute set
+opt /? | Show help
+
+tool label | Create, change or delete the volume label of a disk
+opt /mp | Treat the volume as a mount point or volume name
+opt /? | Show help
+
+tool subst | Associate a path with a drive letter
+opt /d | Delete a substituted (virtual) drive
+opt /? | Show help
+
+tool mountvol | Create, delete or list volume mount points
+opt /d | Remove the volume mount point from the folder
+opt /l | List the mounted volume name for the folder
+opt /p | Remove the mount point and make the volume unmountable
+opt /r | Remove volume mount point directories and registry settings
+opt /n | Disable automatic mounting of new volumes
+opt /e | Re-enable automatic mounting of new volumes
+opt /s | Mount the EFI system partition
+opt /? | Show help
+
+tool vssadmin | Volume Shadow Copy Service administration
+cmd list shadows | List existing shadow copies
+cmd list writers | List subscribed shadow copy writers
+cmd list providers | List registered shadow copy providers
+cmd list volumes | List volumes eligible for shadow copies
+cmd list shadowstorage | List shadow copy storage associations
+cmd create shadow | Create a new shadow copy
+  opt /for=<volume> | Volume to shadow
+cmd delete shadows | Delete shadow copies
+  opt /for=<volume> | Volume whose shadows to delete
+  opt /all | Delete all shadow copies
+  opt /oldest | Delete the oldest shadow copy
+  opt /quiet | Do not ask for confirmation
+cmd resize shadowstorage | Resize the shadow copy storage association
+  opt /for=<volume> | Volume of the association
+  opt /on=<volume> | Volume holding the storage
+  opt /maxsize=<size> | Maximum storage size
+
+tool wevtutil | Windows event log utility
+cmd el | Enumerate event logs
+cmd qe | Query events from a log or log file
+  opt /c:<n> | Maximum number of events to read
+  opt /f:<format> | Output format: Text XML RenderedXml
+  opt /rd:<true or false> | Read direction, true reads newest first
+  opt /q:<xpath> | XPath query to filter events
+  opt /lf:<true or false> | Treat the path as a log file
+cmd gl | Get the configuration of a log
+  opt /f:<format> | Output format: XML or text
+cmd sl | Set the configuration of a log
+cmd epl | Export a log to a file
+cmd cl | Clear a log
+  opt /bu:<file> | Back up the log to a file before clearing
+cmd gli | Get status information about a log
+  opt /lf:<true or false> | Treat the path as a log file
+  opt /e:<name> | Root element name to wrap the output in
+
+tool eventcreate | Create a custom event in an event log
+opt /t <type> | Event type: ERROR WARNING INFORMATION
+opt /id <n> | Event ID (1 to 1000)
+opt /l <log> | Log to write to (APPLICATION or SYSTEM)
+opt /so <source> | Event source
+opt /d <description> | Event description text
+opt /s <system> | Remote system to connect to
+opt /u <user> | User context to run the command under
+opt /p <password> | Password for the user context
+opt /? | Show help
+
+tool logoff | Log off a session
+opt /server:<name> | Server containing the session
+opt /v | Display information about the actions performed
+opt /? | Show help
+
+tool query | Query terminal server information
+cmd user | List users logged on to the server
+cmd session | List sessions on the server
+cmd process | List processes on the server
+cmd termserver | List terminal servers on the network
+opt /? | Show help
+
+tool msg | Send a message to a user or session
+opt /server:<name> | Server to contact
+opt /time:<seconds> | Seconds to wait for the receiver to acknowledge
+opt /v | Display information about the actions performed
+opt /w | Wait for a response from the user
+opt /? | Show help
+
+tool mode | Configure system devices such as the console and COM ports
+opt /status | Show the status of devices
+opt /? | Show help
+
+tool openfiles | Query, display or disconnect open files
+opt /query | List open files
+opt /local | Enable or disable the system Maintain Objects List flag
+opt /disconnect | Disconnect open files
+opt /? | Show help
+
+tool perfmon | Open the Performance Monitor
+opt /res | Open the Resource Monitor
+opt /rel | Open the Reliability Monitor
+opt /report | Run the system diagnostics data collector set
+opt /sys | Open Performance Monitor in the system monitor mode
+
+tool powershell | Windows PowerShell and PowerShell 7 shell | alias=pwsh
+opt -NoProfile, -nop | Do not load the PowerShell profile
+opt -NoLogo | Do not show the startup banner
+opt -NonInteractive, -noni | Do not present an interactive prompt to the user
+opt -NoExit | Do not exit after running startup commands
+opt -Command, -c <command> | Run the command and exit
+opt -File, -f <file> | Run the script file
+opt -ExecutionPolicy <policy> | Set the execution policy for the session
+opt -EncodedCommand <base64> | Run a Base64-encoded command
+opt -WindowStyle <style> | Window style: Normal Minimized Maximized Hidden
+opt -Version <version> | Start the specified version of PowerShell
+opt -STA | Start in a single-threaded apartment
+opt -MTA | Start in a multi-threaded apartment
+opt -Interactive | Present an interactive prompt (PowerShell 7)
+opt -InputFormat <format> | Format of input: Text or XML
+opt -OutputFormat <format> | Format of output: Text or XML
+opt -ConfigurationName <name> | Session configuration to use
+opt -WorkingDirectory <dir> | Set the initial working directory (PowerShell 7)
+opt -? | Show help
+
+tool tskill | End a process (Remote Desktop host)
+opt /server:<name> | Server containing the process
+opt /id:<n> | End the process of the given session ID
+opt /a | End the process running in all sessions
+opt /v | Display information about the actions performed
+opt /? | Show help
+
+tool clip | Copy command output to the Windows clipboard
+opt /? | Show help
+
+tool doskey | Edit command lines, recall commands and create macros
+opt /reinstall | Install a new copy of Doskey
+opt /listsize=<n> | Set the size of the command history buffer
+opt /macros | Show all Doskey macros
+opt /history | Show all commands stored in memory
+opt /insert | Newly typed text is inserted in old text
+opt /overstrike | Newly typed text overwrites old text
+opt /exename=<exe> | Specify the program (executable) the macro applies to
+opt /macrofile=<file> | Specify a file of macros to install
+opt /? | Show help
+
+tool nbtstat | Show NetBIOS over TCP/IP statistics and name caches
+opt -a <name> | Remote machine name table by name
+opt -A <ip> | Remote machine name table by IP address
+opt -c | Show the NetBIOS name cache
+opt -n | Show local NetBIOS names
+opt -r | Show names resolved by broadcast and WINS
+opt -R | Purge and reload the remote cache name table
+opt -RR | Release and refresh NetBIOS names
+opt -s | Show the sessions table with destination IP addresses
+opt -S | Show the sessions table converting IP addresses to host names
+
+tool ftp | File Transfer Protocol client
+opt -v | Do not show remote server responses
+opt -n | Do not auto-login on initial connection
+opt -i | Turn off interactive prompting during multiple transfers
+opt -d | Enable debugging
+opt -g | Disable filename globbing
+opt -s:<file> | Run a file of FTP commands
+opt -a | Use any local interface when binding the data connection
+opt -A | Log in as anonymous
+opt -x:<size> | Set the send/receive buffer size
+opt -w:<size> | Set the transfer buffer size
+
+tool telnet | Telnet client
+opt -a | Attempt automatic logon
+opt -e <char> | Escape character to enter the client prompt
+opt -f <file> | File name for client side logging
+opt -l <user> | Specify the user name to log on with
+opt -t <type> | Terminal type: vt100 vt52 ansi vtnt
+
+tool tftp | Trivial File Transfer Protocol client
+opt -i | Binary image transfer mode

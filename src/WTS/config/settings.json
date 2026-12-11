@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "enabled": true,
   "autoTrigger": true,
   "useTerminalTheme": true,
@@ -12,11 +12,32 @@
   "fontFamily": "Cascadia Code, Consolas",
   "fontSize": 13,
   "zoomOnWheel": true,
+  "learning": true,
+  "highlightMatch": true,
+  "providers": {
+    "PowerShellCommandProvider": true,
+    "WTSProvider": true,
+    "ToolProvider": true,
+    "FuzzyProvider": "manual",
+    "HistoryProvider": "manual",
+    "SnippetProvider": true,
+    "CmdCommandProvider": false
+  },
+  "performance": {
+    "backgroundWorker": true,
+    "skipWhileTyping": true,
+    "cache": true,
+    "slowProviderMs": 60
+  },
+  "snippets": {},
+  "overrides": [],
   "resizable": false,
   "detailSplit": 0,
   "popupSize": { "width": 0, "height": 0 },
   "keyBindings": {
-    "open": "Ctrl+Spacebar"
+    "open": "Ctrl+Spacebar",
+    "fuzzy": "Ctrl+f",
+    "history": "Ctrl+h"
   },
   "position": {
     "offsetX": 0,

@@ -1,0 +1,394 @@
+# WTS tool catalog: kubectl (Kubernetes command line tool)
+# Format: see README.txt in this folder.
+
+tool kubectl | Kubernetes command line tool | alias=k
+opt -n, --namespace <ns> | Namespace scope for this request
+opt --context <name> | The name of the kubeconfig context to use
+opt --kubeconfig <file> | Path to the kubeconfig file to use
+opt -v, --v <level> | Log level verbosity (number)
+opt --cluster <name> | The name of the kubeconfig cluster to use
+opt --user <name> | The name of the kubeconfig user to use
+opt -s, --server <url> | Address and port of the Kubernetes API server
+opt --token <token> | Bearer token for authentication to the API server
+opt --insecure-skip-tls-verify | Do not check the server certificate for validity
+opt --certificate-authority <file> | Path to a cert file for the certificate authority
+opt --client-certificate <file> | Path to a client certificate file for TLS
+opt --client-key <file> | Path to a client key file for TLS
+opt --as <user> | Username to impersonate for the operation
+opt --as-group <group> | Group to impersonate for the operation
+opt --request-timeout <dur> | Time to wait before giving up on a single server request
+opt --cache-dir <dir> | Default cache directory
+opt --disable-compression | Opt out of response compression for all requests to the server
+opt --match-server-version | Require server version to match client version
+opt --profile <name> | Name of profile to capture (none, cpu, heap, goroutine ...)
+opt --tls-server-name <name> | Server name to use for server certificate validation
+opt -h, --help | Show help
+
+cmd get | Display one or many resources | kubectl get TYPE [NAME] [flags]
+  opt -o, --output <fmt> | Output format (wide, yaml, json, name, jsonpath=..., custom-columns=...)
+  opt -n, --namespace <ns> | Namespace scope for this request
+  opt -A, --all-namespaces | List the requested object(s) across all namespaces
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --field-selector <query> | Selector (field query) to filter on
+  opt -w, --watch | After listing, watch for changes
+  opt --show-labels | When printing, show all labels as the last column
+  opt --sort-by <expr> | Sort list using a jsonpath expression
+  opt --no-headers | When using the default output format, do not print headers
+  opt -L, --label-columns <labels> | Show label values as columns
+  opt -f, --filename <file> | Files identifying the resource to get
+  opt --chunk-size <n> | Return large lists in chunks
+  opt --ignore-not-found | Treat a not-found error as a successful return
+  opt --show-kind | List the resource type for the requested object(s)
+  opt --raw <uri> | Raw URI to request from the server
+  opt --watch-only | Watch for changes to the requested object(s), without listing first
+  opt -R, --recursive | Process the directory used in -f recursively
+cmd describe | Show details of a specific resource or group of resources | kubectl describe TYPE [NAME]
+  opt -n, --namespace <ns> | Namespace scope for this request
+  opt -A, --all-namespaces | Describe across all namespaces
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt -f, --filename <file> | Files identifying the resource to describe
+  opt --show-events | Show events related to the described object (default true)
+  opt -R, --recursive | Process the directory used in -f recursively
+cmd create | Create a resource from a file or from stdin | kubectl create -f FILE
+  opt -f, --filename <file> | Files containing the resource to create
+  opt -k, --kustomize <dir> | Process the kustomization directory
+  opt -R, --recursive | Process the directory used in -f recursively
+  opt --dry-run <mode> | Must be none, server, or client
+  opt -o, --output <fmt> | Output format
+  opt --save-config | Save the configuration in the annotation of the resource
+  opt --validate <mode> | Validation mode (strict, warn, ignore)
+  opt --edit | Edit the API resource before creating
+  opt --field-manager <name> | Name of the manager used to track field ownership
+cmd create deployment | Create a deployment with the specified name
+  opt --image <image> | Image name to run
+  opt --replicas, -r <n> | Number of replicas to create
+  opt --port <port> | The port that this container exposes
+cmd create namespace | Create a namespace with the specified name
+cmd create configmap | Create a config map from a file, directory or literal value
+  opt --from-literal <key=value> | Specify a key and literal value to insert
+  opt --from-file <path> | Key file can be specified using its file path
+  opt --from-env-file <file> | Specify the path to a file to read lines of key=val pairs
+cmd create secret | Create a secret (generic, docker-registry or tls)
+cmd create service | Create a service (clusterip, nodeport, loadbalancer, externalname)
+cmd create job | Create a job with the specified name
+  opt --image <image> | Image name to run
+  opt --from <cronjob/name> | The name of the resource to create a Job from (only cronjob)
+cmd apply | Apply a configuration to a resource by file name or stdin | kubectl apply -f FILE
+  opt -f, --filename <file> | Files containing the configuration to apply
+  opt -k, --kustomize <dir> | Process a kustomization directory
+  opt -R, --recursive | Process the directory used in -f recursively
+  opt --dry-run <mode> | Must be none, server, or client
+  opt --server-side | If true, apply runs in the server instead of the client
+  opt --force | Delete and re-create the resource when apply fails
+  opt --force-conflicts | Force changes against conflicts (server-side apply)
+  opt --prune | Automatically delete resource objects not in the applied files
+  opt --validate <mode> | Validation mode (strict, warn, ignore)
+  opt --overwrite | Overwrite the resource's annotations (default true)
+  opt --wait | Wait for resources to be gone before returning
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt -o, --output <fmt> | Output format
+  opt --field-manager <name> | Name of the manager used to track field ownership
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt --cascade <mode> | Cascading strategy for deleting dependents (background, orphan, foreground)
+  opt --grace-period <sec> | Period of time in seconds given to the resource to terminate
+  opt --timeout <dur> | The length of time to wait before giving up
+cmd delete | Delete resources by file names, stdin, resources and names, or selector | kubectl delete TYPE NAME
+  opt -f, --filename <file> | Files identifying the resources to delete
+  opt -k, --kustomize <dir> | Process a kustomization directory
+  opt --all | Delete all resources in the namespace of the specified type
+  opt -A, --all-namespaces | Delete across all namespaces
+  opt --force | Immediately remove resources from API and bypass graceful deletion
+  opt --grace-period <sec> | Period of time in seconds given to the resource to terminate
+  opt --now | Signal resources to shut down immediately (grace period 1)
+  opt --wait | Wait for resources to be gone before returning (default true)
+  opt --cascade <mode> | Cascading strategy (background, orphan, foreground)
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --field-selector <query> | Selector (field query) to filter on
+  opt --ignore-not-found | Treat a not-found error as a successful delete
+  opt --timeout <dur> | The length of time to wait before giving up on a delete
+  opt -R, --recursive | Process the directory used in -f recursively
+cmd edit | Edit a resource on the server | kubectl edit TYPE NAME
+  opt -f, --filename <file> | Files identifying the resource to edit
+  opt -o, --output <fmt> | Output format (yaml, json)
+  opt --save-config | Save the configuration in the annotation of the resource
+  opt --windows-line-endings | Use Windows line-endings
+cmd patch | Update fields of a resource | kubectl patch TYPE NAME -p PATCH
+  opt -p, --patch <json> | The patch to be applied to the resource
+  opt --type <type> | Type of patch (json, merge, strategic)
+  opt --patch-file <file> | A file containing a patch to be applied
+  opt -f, --filename <file> | Files identifying the resource to update
+  opt --dry-run <mode> | Must be none, server, or client
+  opt -o, --output <fmt> | Output format
+  opt -l, --selector <query> | Selector (label query) to filter on
+cmd replace | Replace a resource by file name or stdin | kubectl replace -f FILE
+  opt -f, --filename <file> | Files identifying the resource to replace
+  opt --force | Delete and re-create the specified resource
+  opt --grace-period <sec> | Period of time in seconds given to the resource to terminate
+  opt --dry-run <mode> | Must be none, server, or client
+  opt --wait | Wait for resources to be gone before returning
+  opt --save-config | Save the configuration in the annotation of the resource
+cmd run | Run a particular image on the cluster | kubectl run NAME --image=IMAGE
+  opt --image <image> | The image for the container to run
+  opt --rm | Delete the pod after it exits (requires attach)
+  opt -it | Shorthand for -i -t (interactive terminal)
+  opt -i, --stdin | Keep stdin open on the container
+  opt -t, --tty | Allocate a TTY for the container
+  opt --restart <policy> | Restart policy for the pod (Always, OnFailure, Never)
+  opt --port <port> | The port that this container exposes
+  opt --env <KEY=value> | Environment variable to set in the container
+  opt -l, --labels <labels> | Comma separated labels to apply to the pod
+  opt --command | Treat extra arguments as the command instead of args
+  opt --dry-run <mode> | Must be none, server, or client
+  opt -o, --output <fmt> | Output format
+  opt --image-pull-policy <policy> | Image pull policy (Always, IfNotPresent, Never)
+  opt --privileged | Run the container in privileged mode
+  opt --attach | Wait for the pod to start running, then attach
+  opt -q, --quiet | Suppress prompt messages
+  opt --overrides <json> | An inline JSON override for the generated object
+  opt --expose | Create a ClusterIP service associated with the pod
+cmd expose | Expose a resource as a new Kubernetes service | kubectl expose TYPE NAME --port=PORT
+  opt --port <port> | The port that the service should serve on
+  opt --target-port <port> | Name or number for the port on the container
+  opt --type <type> | Type for this service (ClusterIP, NodePort, LoadBalancer, ExternalName)
+  opt --name <name> | The name for the newly created object
+  opt --protocol <proto> | The network protocol for the service (TCP, UDP, SCTP)
+  opt -l, --labels <labels> | Labels to apply to the service created
+  opt --selector <query> | A label selector to use for this service
+  opt --dry-run <mode> | Must be none, server, or client
+  opt -f, --filename <file> | Files identifying the resource to expose
+cmd scale | Set a new size for a deployment, replica set or stateful set | kubectl scale TYPE NAME --replicas=N
+  opt --replicas <n> | The new desired number of replicas
+  opt --current-replicas <n> | Precondition for current size
+  opt -f, --filename <file> | Files identifying the resource to set a new size
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt --timeout <dur> | The length of time to wait before giving up on a scale operation
+cmd autoscale | Auto-scale a deployment, replica set or stateful set | kubectl autoscale TYPE NAME --max=N
+  opt --min <n> | The lower limit for the number of pods
+  opt --max <n> | The upper limit for the number of pods (required)
+  opt --cpu-percent <n> | Target average CPU utilization over all the pods
+  opt --name <name> | The name for the newly created object
+  opt -f, --filename <file> | Files identifying the resource to autoscale
+cmd rollout | Manage the rollout of a resource | kubectl rollout SUBCOMMAND TYPE/NAME
+cmd rollout status | Show the status of the rollout
+  opt -w, --watch | Watch the status of the rollout until it is done (default true)
+  opt --timeout <dur> | The length of time to wait before ending watch
+  opt --revision <n> | Pin to a specific revision for showing its status
+  opt -f, --filename <file> | Files identifying the resource to get from a server
+cmd rollout history | View rollout history
+  opt --revision <n> | See the details, including podTemplate of the revision
+  opt -f, --filename <file> | Files identifying the resource to get from a server
+cmd rollout undo | Undo a previous rollout
+  opt --to-revision <n> | The revision to rollback to (default 0 = previous)
+  opt --dry-run <mode> | Must be none, server, or client
+cmd rollout restart | Restart a resource
+  opt -f, --filename <file> | Files identifying the resource to restart
+  opt -l, --selector <query> | Selector (label query) to filter on
+cmd rollout pause | Mark the provided resource as paused
+cmd rollout resume | Resume a paused resource
+cmd logs | Print the logs for a container in a pod | kubectl logs POD [-c CONTAINER]
+  opt -f, --follow | Specify if the logs should be streamed
+  opt --tail <n> | Lines of recent log file to display (default -1 = all)
+  opt --since <dur> | Only return logs newer than a relative duration like 5s, 2m, or 3h
+  opt --since-time <time> | Only return logs after a specific date (RFC3339)
+  opt -c, --container <name> | Print the logs of this container
+  opt -p, --previous | Print the logs for the previous instance of the container
+  opt --timestamps | Include timestamps on each line in the log output
+  opt --all-containers | Get all containers' logs in the pod(s)
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --prefix | Prefix each log line with the log source (pod name and container name)
+  opt --limit-bytes <n> | Maximum bytes of logs to return
+  opt --max-log-requests <n> | Maximum number of concurrent logs to follow when using a selector
+  opt --ignore-errors | Continue streaming logs from other pods when one returns an error
+cmd exec | Execute a command in a container | kubectl exec POD -- COMMAND
+  opt -it | Shorthand for -i -t (interactive terminal)
+  opt -i, --stdin | Pass stdin to the container
+  opt -t, --tty | Stdin is a TTY
+  opt -c, --container <name> | Container name; defaults to the first container
+  opt -n, --namespace <ns> | Namespace scope for this request
+  opt -f, --filename <file> | Files identifying the resource to exec into
+  opt --pod-running-timeout <dur> | The length of time to wait until at least one pod is running
+cmd attach | Attach to a running container | kubectl attach POD -c CONTAINER
+  opt -i, --stdin | Pass stdin to the container
+  opt -t, --tty | Stdin is a TTY
+  opt -c, --container <name> | Container name; defaults to the first container
+cmd port-forward | Forward one or more local ports to a pod | kubectl port-forward POD LOCAL:REMOTE
+  opt --address <addrs> | Addresses to listen on (comma separated), default localhost
+  opt --pod-running-timeout <dur> | The length of time to wait until at least one pod is running
+cmd proxy | Run a proxy to the Kubernetes API server
+  opt -p, --port <port> | The port on which to run the proxy
+  opt --address <addr> | The IP address on which to serve
+  opt --accept-hosts <regex> | Regular expression for hosts that the proxy should accept
+  opt --api-prefix <prefix> | Prefix to serve the proxied API under
+  opt --disable-filter | Disable request filtering in the proxy
+cmd cp | Copy files and directories to and from containers | kubectl cp SRC DEST
+  opt -c, --container <name> | Container name; defaults to the first container
+  opt --no-preserve | The copied file or directory will not have its ownership preserved
+  opt --retries <n> | Set number of retries to complete a copy operation
+cmd top | Display resource (CPU/memory) usage | kubectl top pod or node
+cmd top pod | Display resource usage of pods
+  opt -A, --all-namespaces | Display usage across all namespaces
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --containers | Show usage of containers within a pod
+  opt --sort-by <field> | Sort by cpu or memory
+  opt --no-headers | Do not print headers
+cmd top node | Display resource usage of nodes
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --sort-by <field> | Sort by cpu or memory
+  opt --no-headers | Do not print headers
+cmd label | Update the labels on a resource | kubectl label TYPE NAME KEY=VALUE
+  opt --overwrite | Allow labels to be overwritten
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt -A, --all-namespaces | Select across all namespaces
+  opt -f, --filename <file> | Files identifying the resource to update the labels
+  opt --dry-run <mode> | Must be none, server, or client
+  opt --resource-version <ver> | Only update if the resource version matches
+cmd annotate | Update the annotations on a resource | kubectl annotate TYPE NAME KEY=VALUE
+  opt --overwrite | Allow annotations to be overwritten
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt -A, --all-namespaces | Select across all namespaces
+  opt -f, --filename <file> | Files identifying the resource to update the annotation
+  opt --dry-run <mode> | Must be none, server, or client
+cmd set | Set specific features on objects | kubectl set SUBCOMMAND
+cmd set image | Update the image of a pod template | kubectl set image TYPE/NAME CONTAINER=IMAGE
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt -f, --filename <file> | Filename to use to set image
+  opt --dry-run <mode> | Must be none, server, or client
+cmd set env | Update environment variables on a pod template | kubectl set env TYPE/NAME KEY=VALUE
+  opt -e, --env <KEY=value> | Specify a key-value pair for an environment variable
+  opt -c, --containers <names> | The names of containers in the selected pod templates to change
+  opt --list | If true, display the environment and any changes in the standard format
+  opt --from <source> | The name of a resource from which to inject environment variables
+  opt --overwrite | If true, allow environment to be overwritten
+  opt --prefix <prefix> | Prefix to append to variable names
+cmd set resources | Update resource requests/limits on objects with pod templates
+  opt --limits <spec> | The resource requirement limits (for example cpu=200m,memory=512Mi)
+  opt --requests <spec> | The resource requirement requests
+  opt -c, --containers <names> | The names of containers in the selected pod templates to change
+cmd config | Modify kubeconfig files | kubectl config SUBCOMMAND
+cmd config view | Display merged kubeconfig settings or a specified kubeconfig file
+  opt --minify | Remove all information not used by current-context from the output
+  opt --raw | Display raw byte data and sensitive data
+  opt --flatten | Flatten the resulting kubeconfig file into self-contained output
+  opt -o, --output <fmt> | Output format
+cmd config get-contexts | Describe one or many contexts
+  opt -o, --output <fmt> | Output format (name)
+  opt --no-headers | When using the default output format, do not print headers
+cmd config use-context | Set the current-context in a kubeconfig file | kubectl config use-context NAME
+cmd config current-context | Display the current-context
+cmd config set-context | Set a context entry in kubeconfig
+  opt --current | Modify the current context
+  opt --cluster <name> | Cluster name for the context entry
+  opt --user <name> | User name for the context entry
+  opt --namespace <ns> | Namespace for the context entry
+cmd config set-cluster | Set a cluster entry in kubeconfig
+  opt --server <url> | Server address for the cluster entry
+  opt --certificate-authority <file> | Path to certificate authority file for the cluster entry
+  opt --insecure-skip-tls-verify | Skip TLS verification for the cluster entry
+  opt --embed-certs | Embed certificate authority data in the kubeconfig
+cmd config set-credentials | Set a user entry in kubeconfig
+  opt --token <token> | Bearer token for the user entry
+  opt --client-certificate <file> | Path to client certificate file for the user entry
+  opt --client-key <file> | Path to client key file for the user entry
+  opt --username <user> | Username for the user entry
+  opt --password <pass> | Password for the user entry
+  opt --exec-command <cmd> | Command for the exec credential plugin
+  opt --embed-certs | Embed client certificate and key in the kubeconfig
+cmd config delete-context | Delete the specified context from the kubeconfig
+cmd config rename-context | Rename a context from the kubeconfig file
+cmd config unset | Unset an individual value in a kubeconfig file
+cmd cluster-info | Display cluster information
+cmd cluster-info dump | Dump relevant information for debugging and diagnosis
+  opt -A, --all-namespaces | If true, dump all namespaces
+  opt --output-directory <dir> | Where to output the files
+cmd api-resources | Print the supported API resources on the server
+  opt --namespaced | If false, non-namespaced resources will be returned
+  opt --api-group <group> | Limit to resources in the specified API group
+  opt -o, --output <fmt> | Output format (wide, name)
+  opt --verbs <verbs> | Limit to resources that support the specified verbs
+  opt --no-headers | Do not print headers
+  opt --sort-by <field> | Sort list by name or kind
+  opt --cached | Use the cached list of resources if available
+cmd api-versions | Print the supported API versions on the server
+cmd explain | Get documentation for a resource | kubectl explain RESOURCE[.field]
+  opt --recursive | Print the fields of fields (children and grandchildren)
+  opt --api-version <ver> | Get different explanations for particular API version
+  opt --output <fmt> | Output format (plaintext, plaintext-openapiv2)
+cmd diff | Diff the live version against a would-be applied version | kubectl diff -f FILE
+  opt -f, --filename <file> | Files containing the configuration to diff
+  opt -k, --kustomize <dir> | Process the kustomization directory
+  opt -R, --recursive | Process the directory used in -f recursively
+  opt --server-side | Use server-side diff
+  opt --force-conflicts | Force changes against conflicts
+cmd wait | Wait for a specific condition on one or many resources | kubectl wait --for=CONDITION TYPE/NAME
+  opt --for <cond> | The condition to wait on (condition=Ready, delete, jsonpath=...)
+  opt --timeout <dur> | The length of time to wait before giving up
+  opt -f, --filename <file> | Files identifying the resource to wait on
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --all | Select all resources in the namespace of the specified resource types
+  opt -A, --all-namespaces | Select across all namespaces
+cmd auth | Inspect authorization | kubectl auth SUBCOMMAND
+cmd auth can-i | Check whether an action is allowed | kubectl auth can-i VERB RESOURCE
+  opt --list | Print all permissions of the current user
+  opt -A, --all-namespaces | Check the specified action in all namespaces
+  opt --as <user> | Username to impersonate for the operation
+  opt -q, --quiet | Suppress output, only return exit code
+  opt --subresource <name> | SubResource such as pod/log or deployment/scale
+cmd auth whoami | Experimental: check self subject attributes
+  opt -o, --output <fmt> | Output format (json, yaml)
+cmd certificate | Modify certificate resources | kubectl certificate approve or deny
+cmd cordon | Mark node as unschedulable | kubectl cordon NODE
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --dry-run <mode> | Must be none, server, or client
+cmd uncordon | Mark node as schedulable | kubectl uncordon NODE
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --dry-run <mode> | Must be none, server, or client
+cmd drain | Drain node in preparation for maintenance | kubectl drain NODE
+  opt --ignore-daemonsets | Ignore DaemonSet-managed pods
+  opt --delete-emptydir-data | Continue even if there are pods using emptyDir (data is lost)
+  opt --force | Continue even if there are pods that do not declare a controller
+  opt --grace-period <sec> | Period of time in seconds given to each pod to terminate
+  opt --timeout <dur> | The length of time to wait before giving up
+  opt --disable-eviction | Force drain to use delete instead of eviction
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --pod-selector <query> | Label selector to filter pods on the node
+  opt --dry-run <mode> | Must be none, server, or client
+cmd taint | Update the taints on one or more nodes | kubectl taint nodes NODE KEY=VALUE:EFFECT
+  opt --overwrite | Allow taints to be overwritten
+  opt --all | Select all nodes in the cluster
+  opt -l, --selector <query> | Selector (label query) to filter on
+  opt --dry-run <mode> | Must be none, server, or client
+cmd debug | Create debugging sessions for troubleshooting workloads and nodes | kubectl debug POD --image=IMAGE
+  opt --image <image> | Container image to use for debug container
+  opt -it | Shorthand for --stdin --tty
+  opt -i, --stdin | Keep stdin open on the container
+  opt -t, --tty | Allocate a TTY for the debugging container
+  opt -c, --container <name> | Container name to use for debug container
+  opt --target <name> | Target processes in this container name
+  opt --copy-to <name> | Create a copy of the target Pod with this name
+  opt --share-processes | Enable process namespace sharing in the copy
+  opt --profile <name> | Debugging profile (legacy, general, baseline, netadmin, restricted)
+  opt --attach | Wait for the container to start running, then attach
+  opt --env <KEY=value> | Environment variables to set in the container
+  opt --set-image <spec> | Change the container image in the copy (container=image)
+  opt -q, --quiet | If true, suppress informational messages
+cmd events | List events | kubectl events [--for TYPE/NAME]
+  opt --for <obj> | Filter events to only those pertaining to the specified resource
+  opt -A, --all-namespaces | List events from all namespaces
+  opt -w, --watch | After listing the requested events, watch for more events
+  opt --types <types> | Output only events of given types (Normal, Warning)
+  opt -o, --output <fmt> | Output format
+  opt --no-headers | Do not print headers
+cmd kustomize | Build a kustomization target from a directory or URL | kubectl kustomize DIR
+  opt -o, --output <file> | If specified, write output to this path
+  opt --enable-helm | Enable use of the Helm chart inflator generator
+  opt --load-restrictor <mode> | If set to LoadRestrictionsNone, local kustomizations may load files from outside their root
+cmd version | Print the client and server version information
+  opt --client | If true, shows client version only (no server required)
+  opt -o, --output <fmt> | Output format (yaml, json)
+cmd completion | Output shell completion code for the specified shell | kubectl completion SHELL
+cmd plugin | Provides utilities for interacting with plugins
+cmd plugin list | List all visible plugin executables on a user's PATH

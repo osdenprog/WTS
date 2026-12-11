@@ -23,9 +23,14 @@ function Get-WTSCMDCompletions {
     if ($seg.Length -eq 0) { return $out }
     foreach ($cmd in (Get-WTSCmdCommandList)) {
         if ($cmd.StartsWith($seg, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $tip = "CMD command: $cmd"
+            try {
+                $ti = Get-WTSToolInfo $cmd
+                if ($ti -and $ti.Desc) { $tip = "$cmd  (CMD command)`n`n$($ti.Desc)`n`nType '$cmd ' and WTS lists its switches." }
+            } catch { }
             $out += [pscustomobject]@{
                 Display = $cmd; InsertText = $cmd; ReplacementIndex = 0; ReplacementLength = $seg.Length
-                Tooltip = "CMD command: $cmd"; Kind = 'Command'; Score = 0.9; Provider = 'CmdCommandProvider'
+                Tooltip = $tip; Kind = 'Command'; Score = 0.9; Provider = 'CmdCommandProvider'
             }
         }
     }

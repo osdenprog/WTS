@@ -1,0 +1,312 @@
+# WTS tool catalog: PowerShell cmdlets and functions (5.1 and 7)
+# Special format: CmdletName | one line description  (feeds alias help, e.g. ls -> Get-ChildItem)
+# Format: see README.txt in this folder.
+
+# --- Microsoft.PowerShell.Management: items, files, locations ---
+Get-ChildItem | Get the files and folders in a location (ls, dir, gci)
+Get-Item | Get a file, folder or other item at a path (gi)
+Get-ItemProperty | Get the properties of an item, such as registry values (gp)
+Get-ItemPropertyValue | Get the value of a single property of an item
+Set-ItemProperty | Create or change a property of an item (sp)
+New-ItemProperty | Create a new property for an item, such as a registry value
+Remove-ItemProperty | Delete a property and its value from an item
+Clear-ItemProperty | Clear the value of a property but keep the property (clp)
+Copy-ItemProperty | Copy a property and value from one location to another (cpp)
+Move-ItemProperty | Move a property from one location to another (mp)
+Rename-ItemProperty | Rename a property of an item (rnp)
+Set-Location | Change the current working location (cd, chdir, sl)
+Get-Location | Get the current working location (pwd, gl)
+Push-Location | Save the current location on a stack and change location (pushd)
+Pop-Location | Change to the location last pushed onto the stack (popd)
+New-Item | Create a new file, folder, link or registry key (ni)
+Remove-Item | Delete files, folders or other items (rm, del, erase, rd, rmdir, ri)
+Copy-Item | Copy an item from one location to another (cp, copy, cpi)
+Move-Item | Move an item to a new location (mv, move, mi)
+Rename-Item | Rename an item in a provider namespace (ren, rni)
+Set-Item | Change the value of an item such as a variable or alias (si)
+Clear-Item | Clear the contents of an item but not the item itself (cli)
+Invoke-Item | Perform the default action on an item, e.g. open a file (ii)
+Get-Content | Get the contents of a file, line by line (cat, gc, type)
+Set-Content | Write or replace the contents of a file (sc)
+Add-Content | Append content to a file (ac)
+Clear-Content | Delete the contents of a file but keep the file (clc)
+Test-Path | Check whether a path exists
+Resolve-Path | Resolve wildcards and relative parts of a path (rvpa)
+Convert-Path | Convert a PowerShell path to a provider path (cvpa)
+Join-Path | Combine a path and child path into a single path
+Split-Path | Return part of a path such as the parent, leaf or qualifier
+Get-PSDrive | Get the drives in the current session (gdr)
+New-PSDrive | Create a temporary or persistent mapped drive (mount, ndr)
+Remove-PSDrive | Remove a temporary PowerShell drive (rdr)
+Get-PSProvider | Get information about PowerShell providers
+Get-Acl | Get the security descriptor of a file or registry key
+Set-Acl | Set the security descriptor of a file or registry key
+Get-Clipboard | Get the contents of the clipboard (gcb)
+Set-Clipboard | Put text or objects on the clipboard (scb)
+Test-Connection | Send ping requests to one or more hosts
+Get-Volume | Get volume (drive letter) information
+# --- Management: processes, services, system ---
+Get-Process | Get the processes running on the computer (ps, gps)
+Stop-Process | Stop one or more running processes (kill, spps)
+Start-Process | Start a process or open a file with its default app (start, saps)
+Wait-Process | Wait for processes to stop before continuing
+Debug-Process | Attach a debugger to a running process
+Get-Service | Get the services on the computer (gsv)
+Start-Service | Start a stopped service (sasv)
+Stop-Service | Stop a running service (spsv)
+Restart-Service | Stop and then start a service
+Suspend-Service | Suspend a running service
+Resume-Service | Resume a suspended service
+Set-Service | Change properties of a service, such as start type
+New-Service | Create a new Windows service
+Remove-Service | Remove a Windows service (PowerShell 6+)
+Get-ComputerInfo | Get a consolidated object of system and OS properties
+Restart-Computer | Restart the local or remote computers
+Stop-Computer | Shut down the local or remote computers
+Get-HotFix | Get installed hotfixes and updates
+Get-TimeZone | Get the current time zone or a list of time zones
+Set-TimeZone | Set the system time zone
+Get-EventLog | Get events from classic event logs (Windows PowerShell 5.1)
+Get-WinEvent | Get events from event logs and event trace log files
+New-WinEvent | Create a new Windows event for a provider
+Get-CimInstance | Get CIM instances of a class from a CIM server
+New-CimInstance | Create a CIM instance
+Set-CimInstance | Modify a CIM instance
+Remove-CimInstance | Remove a CIM instance
+Invoke-CimMethod | Invoke a method of a CIM class or instance
+Get-WmiObject | Get WMI class instances (Windows PowerShell 5.1) (gwmi)
+Invoke-WmiMethod | Call WMI methods (Windows PowerShell 5.1) (iwmi)
+Remove-WmiObject | Delete a WMI instance (Windows PowerShell 5.1) (rwmi)
+Set-WmiInstance | Create or update a WMI instance (Windows PowerShell 5.1) (swmi)
+Get-Uptime | Get the time since the last boot
+# --- Utility: pipeline objects ---
+Select-Object | Select properties of objects or the first/last objects (select)
+Where-Object | Filter objects by property values (where, ?)
+ForEach-Object | Run an operation on each item in a pipeline (foreach, %)
+Sort-Object | Sort objects by property values (sort)
+Group-Object | Group objects that have the same property value (group)
+Measure-Object | Count, sum, average, min and max of objects (measure)
+Compare-Object | Compare two sets of objects (compare, diff)
+Tee-Object | Save command output to a file or variable and pass it on (tee)
+Get-Unique | Return unique items from a sorted list (gu)
+Get-Member | Get the properties and methods of objects (gm)
+Join-String | Combine pipeline objects into a single string
+Select-String | Find text in strings and files using regex (sls)
+Measure-Command | Measure the time a script block or command takes to run
+Out-Null | Discard output instead of sending it down the pipeline
+# --- Utility: formatting and output ---
+Format-Table | Format output as a table (ft)
+Format-List | Format output as a list of properties (fl)
+Format-Wide | Format objects as a wide table of one property (fw)
+Format-Custom | Format output using a custom view (fc)
+Format-Hex | Display a file or other input as hexadecimal
+Out-File | Send output to a file
+Out-String | Send objects to the host as a series of strings
+Out-Host | Send output to the command line (oh)
+Out-GridView | Send output to an interactive table in a separate window (ogv)
+Out-Printer | Send output to a printer (lp)
+Write-Host | Write customized output to the host (can colorize text)
+Write-Output | Send objects to the pipeline (echo, write)
+Write-Error | Write an object to the error stream
+Write-Warning | Write a warning message
+Write-Verbose | Write text to the verbose message stream
+Write-Debug | Write a debug message to the console
+Write-Information | Specify how PowerShell handles information stream data
+Write-Progress | Display a progress bar
+Read-Host | Read a line of input from the console
+Start-Sleep | Suspend activity in a script or session for a period (sleep)
+Show-Command | Display a graphical command window for a cmdlet
+Trace-Command | Configure and start a trace of a command
+Get-Host | Get an object that represents the current host program
+# --- Utility: conversion and import/export ---
+ConvertTo-Json | Convert an object to a JSON string
+ConvertFrom-Json | Convert a JSON string to an object
+ConvertTo-Csv | Convert objects to CSV strings
+ConvertFrom-Csv | Convert CSV strings to objects
+ConvertTo-Html | Convert objects to an HTML table or page
+ConvertFrom-StringData | Convert a string of key=value pairs to a hashtable
+Export-Csv | Convert objects to CSV and save to a file (epcsv)
+Import-Csv | Create objects from a CSV file (ipcsv)
+Export-Clixml | Save an object as an XML file
+Import-Clixml | Import a CLIXML file and create objects
+Import-PowerShellDataFile | Import values from a .psd1 data file
+Test-Json | Test whether a string is valid JSON
+# --- Utility: date, variables, aliases, misc ---
+Get-Date | Get the current date and time
+Set-Date | Set the system date and time
+New-TimeSpan | Create a time span object
+Get-Random | Get a random number or random items from a list
+Get-Culture | Get the current culture on the system
+Get-Variable | Get the variables in the current session (gv)
+Set-Variable | Set the value of a variable (set, sv)
+New-Variable | Create a new variable (nv)
+Remove-Variable | Delete a variable and its value (rv)
+Clear-Variable | Delete the value of a variable (clv)
+Get-Alias | Get the aliases in the current session (gal)
+Set-Alias | Create or change an alias (sal)
+New-Alias | Create a new alias (nal)
+Export-Alias | Export aliases to a file (epal)
+Import-Alias | Import an alias list from a file (ipal)
+Invoke-WebRequest | Get content from a web page (curl, wget, iwr)
+Invoke-RestMethod | Send an HTTP or HTTPS request to a REST web service (irm)
+Invoke-Expression | Run a string as a command (iex)
+Add-Type | Add a .NET class or assembly to the session
+New-Object | Create an instance of a .NET or COM object
+Get-FileHash | Compute the hash of a file
+Get-Verb | Get approved PowerShell verbs
+New-Guid | Create a GUID
+Unblock-File | Unblock files downloaded from the internet
+Get-FormatData | Get the formatting data in the current session
+Get-Event | Get events in the event queue
+Register-ObjectEvent | Subscribe to events generated by a .NET object
+Unregister-Event | Cancel an event subscription
+Set-StrictMode | Establish and enforce coding rules in expressions and scripts
+Set-PSDebug | Turn script debugging features on and off
+# --- Core: help, commands, modules ---
+Get-Command | Get all commands available in the session (gcm)
+Get-Help | Display help about cmdlets and concepts
+Update-Help | Download and install the newest help files
+Save-Help | Download help files and save them to a folder
+Get-Module | Get the modules imported or available to import (gmo)
+Import-Module | Add modules to the current session (ipmo)
+Remove-Module | Remove modules from the current session (rmo)
+New-Module | Create a dynamic module that exists only in memory
+Get-History | Get the list of commands entered in this session (h, history, ghy)
+Invoke-History | Run commands from the session history (r, ihy)
+Clear-History | Delete entries from the command history (clhy)
+Add-History | Append entries to the session history
+Get-PSCallStack | Display the current call stack (gcs)
+Get-PSSnapin | Get the snap-ins loaded in the session (Windows PowerShell 5.1)
+Add-PSSnapin | Add snap-ins to the current session (Windows PowerShell 5.1)
+Remove-PSSnapin | Remove snap-ins from the session (Windows PowerShell 5.1)
+Get-ExecutionPolicy | Get the execution policy for the current session
+Set-ExecutionPolicy | Set the script execution policy for the current user or machine
+Start-Transcript | Create a record of all or part of a PowerShell session
+Stop-Transcript | Stop a transcript
+Get-PSBreakpoint | Get breakpoints in the current session (gbp)
+Set-PSBreakpoint | Set a breakpoint on a line, command or variable (sbp)
+Enable-PSBreakpoint | Enable breakpoints in the current console (ebp)
+Disable-PSBreakpoint | Disable breakpoints in the current console (dbp)
+Remove-PSBreakpoint | Delete breakpoints from the current console (rbp)
+# --- Core: remoting and jobs ---
+Invoke-Command | Run commands on local and remote computers (icm)
+Enter-PSSession | Start an interactive session with a remote computer (etsn)
+Exit-PSSession | End an interactive session with a remote computer (exsn)
+New-PSSession | Create a persistent connection to a computer (nsn)
+Get-PSSession | Get the PowerShell sessions on local and remote computers (gsn)
+Remove-PSSession | Close one or more PowerShell sessions (rsn)
+Connect-PSSession | Reconnect to disconnected sessions (cnsn)
+Disconnect-PSSession | Disconnect from a session (dnsn)
+Receive-PSSession | Get results of commands from disconnected sessions (rcsn)
+Import-PSSession | Import commands from a remote session into the current one
+Export-PSSession | Export commands from another session to a module
+New-PSSessionOption | Create an object with advanced options for a session
+Enable-PSRemoting | Configure the computer to receive remote commands
+Disable-PSRemoting | Prevent the computer from receiving remote commands
+Get-PSSessionConfiguration | Get the registered session configurations
+Get-Job | Get PowerShell background jobs in the current session (gjb)
+Start-Job | Start a PowerShell background job (sajb)
+Receive-Job | Get the results of PowerShell background jobs (rcjb)
+Wait-Job | Wait until jobs are complete (wjb)
+Stop-Job | Stop a PowerShell background job (spjb)
+Remove-Job | Delete a PowerShell background job (rjb)
+Suspend-Job | Temporarily stop workflow jobs (sujb)
+Resume-Job | Restart a suspended job (rujb)
+Start-ThreadJob | Create a background job using a thread (ThreadJob module)
+Register-ArgumentCompleter | Register a custom argument completer
+Register-EngineEvent | Subscribe to events generated by the PowerShell engine
+# --- Security ---
+Get-AuthenticodeSignature | Get the Authenticode signature of a file
+Set-AuthenticodeSignature | Add an Authenticode signature to a script or file
+Get-Credential | Get a credential object from a user name and password prompt
+ConvertTo-SecureString | Convert plain text or encrypted text to a secure string
+ConvertFrom-SecureString | Convert a secure string to an encrypted standard string
+Get-PfxCertificate | Get information about a PFX certificate file
+Get-LocalUser | Get local user accounts
+New-LocalUser | Create a local user account
+Set-LocalUser | Modify a local user account
+Remove-LocalUser | Delete a local user account
+Enable-LocalUser | Enable a local user account
+Disable-LocalUser | Disable a local user account
+Get-LocalGroup | Get local security groups
+New-LocalGroup | Create a local security group
+Get-LocalGroupMember | Get members of a local group
+Add-LocalGroupMember | Add members to a local group
+Remove-LocalGroupMember | Remove members from a local group
+Get-MpComputerStatus | Get the status of antimalware software on the computer
+Start-MpScan | Start a Microsoft Defender scan
+Get-BitLockerVolume | Get information about BitLocker volumes
+# --- Archive, packages and modules ---
+Compress-Archive | Create a .zip archive from files and folders
+Expand-Archive | Extract files from a .zip archive
+Get-Package | Get software packages installed with PackageManagement
+Install-Package | Install one or more software packages
+Uninstall-Package | Uninstall one or more software packages
+Find-Package | Find software packages in package sources
+Get-PackageSource | Get the registered package sources
+Find-Module | Find modules in a repository
+Install-Module | Download and install a module from a repository
+Update-Module | Download and install the newest version of a module
+Uninstall-Module | Uninstall a module
+Get-InstalledModule | Get installed PowerShellGet modules
+Find-Script | Find scripts in an online gallery
+Install-Script | Download and install a script from a repository
+Get-PSRepository | Get registered module repositories
+Register-PSRepository | Register a module repository
+Install-PSResource | Install a resource from a repository (PSResourceGet)
+Get-PSResource | Get installed resources (PSResourceGet)
+Find-PSResource | Search a repository for resources (PSResourceGet)
+Update-PSResource | Update installed resources (PSResourceGet)
+Uninstall-PSResource | Uninstall a resource (PSResourceGet)
+# --- Networking ---
+Test-NetConnection | Test a network connection, port and route
+Get-NetIPAddress | Get IP address configuration
+Get-NetIPConfiguration | Get IP network configuration
+Get-NetAdapter | Get the network adapters
+Get-NetTCPConnection | Get TCP connections
+Get-NetRoute | Get the IP route table
+Get-DnsClientCache | Get the DNS client cache contents
+Clear-DnsClientCache | Clear the DNS client cache
+Resolve-DnsName | Perform a DNS name query
+Get-DnsClientServerAddress | Get DNS server addresses of interfaces
+Get-NetFirewallRule | Get firewall rules
+New-NetFirewallRule | Create a firewall rule
+Set-NetFirewallRule | Modify firewall rules
+Remove-NetFirewallRule | Delete firewall rules
+Enable-NetFirewallRule | Enable firewall rules
+Get-NetFirewallProfile | Get firewall profiles
+Get-SmbShare | Get SMB shares on the computer
+New-SmbShare | Create an SMB share
+Remove-SmbShare | Delete an SMB share
+# --- Storage, features, tasks, apps, printers ---
+Get-Disk | Get disks visible to the operating system
+Get-Partition | Get partitions on disks
+Get-PhysicalDisk | Get physical disks in the storage subsystem
+Format-Volume | Format a volume
+Get-WindowsOptionalFeature | Get optional Windows features
+Enable-WindowsOptionalFeature | Enable a Windows optional feature
+Disable-WindowsOptionalFeature | Disable a Windows optional feature
+Get-WindowsCapability | Get Windows capabilities for an image or the running OS
+Add-WindowsCapability | Install a Windows capability
+Get-ScheduledTask | Get scheduled tasks
+Register-ScheduledTask | Register a scheduled task
+Start-ScheduledTask | Start a scheduled task
+Unregister-ScheduledTask | Remove a scheduled task
+Get-AppxPackage | Get app packages installed for a user
+Remove-AppxPackage | Remove an app package from a user account
+Get-Printer | Get the printers installed on the computer
+# --- PSReadLine ---
+Set-PSReadLineOption | Customize the behavior of command line editing in PSReadLine
+Get-PSReadLineOption | Get the current PSReadLine options
+Set-PSReadLineKeyHandler | Bind keys to PSReadLine functions or scripts
+Get-PSReadLineKeyHandler | Get the key bindings for PSReadLine
+Remove-PSReadLineKeyHandler | Remove a PSReadLine key binding
+# --- Built-in functions ---
+Clear-Host | Clear the console display (cls, clear)
+prompt | Function that defines the command prompt text
+TabExpansion2 | Function used for tab completion of command input
+mkdir | Create a new directory (function wrapping New-Item) (md)
+more | Show output one page at a time
+help | Show help one page at a time (wrapper for Get-Help)
+man | Show help one page at a time (wrapper for Get-Help)
+Pause | Function that waits for a keypress
