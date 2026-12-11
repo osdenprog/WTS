@@ -1,0 +1,29 @@
+# Static checks on every push and pull request: PowerShell syntax, ASCII-only scripts, JSON, manifest/exports,
+# popup help vs installer options, tool catalogs, version consistency and PSScriptAnalyzer (errors only).
+# The same checks run by hand:  pwsh -File scripts/Test-WTS.ps1 -Analyzer
+name: ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: WTS checks (PowerShell 7)
+        shell: pwsh
+        run: ./scripts/Test-WTS.ps1 -Analyzer
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -File -Include *.ps1,*.psm1,*.psd1 | ForEach-Object {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            foreach ($x in $e) { $bad++; Write-Host "$($_.FullName):$($x.Extent.StartLineNumber): $($x.Message)" }
+          }
+          if ($bad) { exit 1 } else { Write-Host 'Windows PowerShell 5.1 parses every script.' }

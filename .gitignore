@@ -1,7 +1,2 @@
-installer/Inno/dist/
-installer/Dotnet/dist/
-installer/Dotnet/payload/
-installer/Dotnet/bin/
-installer/Dotnet/obj/
-*.log
 installer/NSIS/dist/
+*.log

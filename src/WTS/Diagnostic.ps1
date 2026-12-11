@@ -16,6 +16,13 @@ Write-Host '2. Completion engine' -ForegroundColor Yellow
 $r = @(WTS-CompletionTest -Line 'Get-Chi')
 Say ($r.Count -gt 0) "Candidates for 'Get-Chi': $($r.Count) (first: $($r[0].Display))"
 
+$r = @(WTS-CompletionTest -Line 'git ch')
+Say ($r.Count -gt 0) "Tool provider, 'git ch': $($r.Count) candidates (first: $($r[0].Display))"
+$r = @(WTS-CompletionTest -Line 'gcm')
+Say ($r.Count -gt 0) "Fuzzy provider, 'gcm': $($r.Count) candidates (first: $($r[0].Display))"
+$al = @(WTS-Alias -Name 'ls')
+Say ($al.Count -gt 0) "Aliases: ls -> $($al[0].Command)"
+
 Write-Host '3. Enable + popup' -ForegroundColor Yellow
 WTS-Enable
 $st = WTS-Status

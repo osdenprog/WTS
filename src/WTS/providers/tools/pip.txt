@@ -1,0 +1,188 @@
+# WTS tool catalog: pip (Python package installer)
+# Format: see README.txt in this folder.
+
+tool pip | Python package installer | alias=pip3
+opt -h, --help | Show help
+opt --debug | Let unhandled exceptions propagate outside the main subroutine
+opt --isolated | Run pip in an isolated mode, ignoring environment variables and user config
+opt --require-virtualenv | Allow pip to only run in a virtual environment
+opt --python <python> | Run pip with the specified Python interpreter
+opt -v, --verbose | Give more output (option is additive, up to 3 times)
+opt -V, --version | Show version and exit
+opt -q, --quiet | Give less output (option is additive, up to 3 times)
+opt --log <path> | Path to a verbose appending log
+opt --no-input | Disable prompting for input
+opt --proxy <proxy> | Specify a proxy in the form scheme://[user:passwd@]proxy.server:port
+opt --retries <retries> | Maximum number of retries each connection should attempt
+opt --timeout <sec> | Set the socket timeout (default 15 seconds)
+opt --exists-action <action> | Default action when a path already exists (s, i, w, b, a)
+opt --trusted-host <hostname> | Mark this host or host:port pair as trusted
+opt --cert <path> | Path to PEM-encoded CA certificate bundle
+opt --client-cert <path> | Path to SSL client certificate (private key and cert in one PEM file)
+opt --cache-dir <dir> | Store the cache data in this directory
+opt --no-cache-dir | Disable the cache
+opt --disable-pip-version-check | Do not periodically check PyPI to determine whether a new pip is available
+opt --no-color | Suppress colored output
+opt --use-feature <feature> | Enable new functionality that may be backward incompatible
+opt --use-deprecated <feature> | Enable deprecated functionality that will be removed in the future
+
+cmd install | Install packages | pip install [options] <requirement specifier> or -r <requirements file> or <archive url/path>
+  opt -r, --requirement <file> | Install from the given requirements file
+  opt -c, --constraint <file> | Constrain versions using the given constraints file
+  opt -e, --editable <path/url> | Install a project in editable mode
+  opt -U, --upgrade | Upgrade all specified packages to the newest available version
+  opt --upgrade-strategy <strategy> | Upgrade strategy: only-if-needed or eager
+  opt --force-reinstall | Reinstall all packages even if they are already up-to-date
+  opt -I, --ignore-installed | Ignore the installed packages, overwriting them
+  opt --no-deps | Do not install package dependencies
+  opt --pre | Include pre-release and development versions
+  opt -t, --target <dir> | Install packages into this directory
+  opt --user | Install to the Python user install directory
+  opt --root <dir> | Install everything relative to this alternate root directory
+  opt --prefix <dir> | Installation prefix where lib, bin and other top-level folders are placed
+  opt --src <dir> | Directory to check out editable projects into
+  opt -i, --index-url <url> | Base URL of the Python Package Index
+  opt --extra-index-url <url> | Extra URLs of package indexes to use in addition to --index-url
+  opt --no-index | Ignore package index (only look at --find-links URLs)
+  opt -f, --find-links <url> | Look for archives in this URL or directory for links to archives
+  opt --no-cache-dir | Disable the cache
+  opt --no-build-isolation | Disable isolation when building a modern source distribution
+  opt --prefer-binary | Prefer binary packages over source packages
+  opt --only-binary <formats> | Do not use source packages (:all: or :none: or package names)
+  opt --no-binary <formats> | Do not use binary packages (:all: or :none: or package names)
+  opt --require-hashes | Require a hash to check each requirement against
+  opt --dry-run | Do not actually install, only resolve and show what would be done
+  opt --report <file> | Generate a JSON file describing what pip did to install the requirements
+  opt --compile | Compile Python source files to bytecode
+  opt --no-compile | Do not compile Python source files to bytecode
+  opt --ignore-requires-python | Ignore the Requires-Python information
+  opt --no-warn-script-location | Do not warn when installing scripts outside PATH
+  opt --no-warn-conflicts | Do not warn about broken dependencies
+  opt --break-system-packages | Allow pip to modify an EXTERNALLY-MANAGED Python installation
+  opt --no-clean | Do not clean up the build directory
+  opt --progress-bar <style> | Specify whether the progress bar should be used
+  opt --global-option <options> | Extra global options to be supplied to the setup.py call
+  opt --config-settings <settings> | Configuration settings to be passed to the build backend
+  opt --use-pep517 | Use PEP 517 for building source distributions
+  opt --no-use-pep517 | Do not use PEP 517 for building source distributions
+  opt --check-build-dependencies | Check the build dependencies
+cmd uninstall | Uninstall packages | pip uninstall [options] <package> ... or -r <requirements file>
+  opt -r, --requirement <file> | Uninstall all the packages listed in the given requirements file
+  opt -y, --yes | Do not ask for confirmation of uninstall deletions
+  opt --break-system-packages | Allow pip to modify an EXTERNALLY-MANAGED Python installation
+cmd freeze | Output installed packages in requirements format | pip freeze [options]
+  opt -r, --requirement <file> | Use the order in the given requirements file and its comments
+  opt -l, --local | If in a virtualenv with global packages, do not output globally-installed packages
+  opt --user | Only output packages installed in user-site
+  opt --path <path> | Restrict to the specified installation path for listing packages
+  opt --all | Do not skip these packages in the output: pip, setuptools, wheel, distribute
+  opt --exclude-editable | Exclude editable package from output
+  opt --exclude <package> | Exclude specified package from the output
+cmd list | List installed packages | pip list [options]
+  opt -o, --outdated | List outdated packages
+  opt -u, --uptodate | List uptodate packages
+  opt -e, --editable | List editable projects
+  opt -l, --local | Do not list globally-installed packages in a virtualenv
+  opt --user | Only output packages installed in user-site
+  opt --path <path> | Restrict to the specified installation path for listing packages
+  opt --pre | Include pre-release and development versions
+  opt --format <format> | Select the output format among: columns (default), freeze, or json
+  opt --not-required | List packages that are not dependencies of installed packages
+  opt --exclude-editable | Exclude editable package from output
+  opt --include-editable | Include editable package in output
+  opt --exclude <package> | Exclude specified package from the output
+  opt -i, --index-url <url> | Base URL of the Python Package Index
+  opt --extra-index-url <url> | Extra URLs of package indexes to use
+  opt --no-index | Ignore package index
+  opt -f, --find-links <url> | Look for archives in this URL or directory
+cmd show | Show information about installed packages | pip show [options] <package> ...
+  opt -f, --files | Show the full list of installed files for each package
+  opt -v, --verbose | Show more information (classifiers, entry points, installer)
+cmd check | Verify installed packages have compatible dependencies | pip check
+cmd config | Manage local and global configuration | pip config [<file-option>] <action> [<key>] [<value>]
+  opt --editor <editor> | Editor to use to edit the file
+  opt --global | Use the system-wide configuration file only
+  opt --user | Use the user configuration file only
+  opt --site | Use the current environment configuration file only
+cmd config list | List the active configuration (or from the file specified) | pip config list
+cmd config get | Get the value associated with command.option | pip config get <command.option>
+cmd config set | Set the command.option=value | pip config set <command.option> <value>
+cmd config unset | Unset the value associated with command.option | pip config unset <command.option>
+cmd config edit | Open the configuration file in an editor | pip config edit --editor <editor>
+cmd config debug | List config files and configuration variables | pip config debug
+cmd search | Search PyPI for packages (disabled on PyPI) | pip search [options] <query>
+  opt -i, --index <url> | Base URL of Python Package Index
+cmd cache | Inspect and manage pip's wheel cache | pip cache dir, info, list, remove, purge
+cmd cache dir | Show the cache directory | pip cache dir
+cmd cache info | Show information about the cache | pip cache info
+cmd cache list | List filenames of packages stored in the cache | pip cache list [<pattern>]
+  opt --format <format> | Select the output format among: human (default) or abspath
+cmd cache remove | Remove one or more package from the cache | pip cache remove <pattern>
+cmd cache purge | Remove all items from the cache | pip cache purge
+cmd download | Download packages | pip download [options] <requirement specifier> ...
+  opt -d, --dest <dir> | Download packages into this directory
+  opt -r, --requirement <file> | Download from the given requirements file
+  opt -c, --constraint <file> | Constrain versions using the given constraints file
+  opt --no-deps | Do not download package dependencies
+  opt --pre | Include pre-release and development versions
+  opt --platform <platform> | Only use wheels compatible with the given platform
+  opt --python-version <version> | Python version of the target interpreter
+  opt --implementation <impl> | Only use wheels compatible with this Python implementation
+  opt --abi <abi> | Only use wheels compatible with this Python ABI
+  opt --only-binary <formats> | Do not use source packages
+  opt --no-binary <formats> | Do not use binary packages
+  opt --prefer-binary | Prefer binary packages over source packages
+  opt --require-hashes | Require a hash to check each requirement against
+  opt -i, --index-url <url> | Base URL of the Python Package Index
+  opt --extra-index-url <url> | Extra URLs of package indexes to use
+  opt --no-index | Ignore package index
+  opt -f, --find-links <url> | Look for archives in this URL or directory
+  opt --no-build-isolation | Disable isolation when building a modern source distribution
+cmd wheel | Build wheels from your requirements | pip wheel [options] <requirement specifier> ...
+  opt -w, --wheel-dir <dir> | Build wheels into this directory
+  opt -r, --requirement <file> | Install from the given requirements file
+  opt -c, --constraint <file> | Constrain versions using the given constraints file
+  opt -e, --editable <path/url> | Install a project in editable mode
+  opt --no-deps | Do not install package dependencies
+  opt --pre | Include pre-release and development versions
+  opt --only-binary <formats> | Do not use source packages
+  opt --no-binary <formats> | Do not use binary packages
+  opt --prefer-binary | Prefer binary packages over source packages
+  opt --no-build-isolation | Disable isolation when building a modern source distribution
+  opt --require-hashes | Require a hash to check each requirement against
+  opt -i, --index-url <url> | Base URL of the Python Package Index
+  opt --extra-index-url <url> | Extra URLs of package indexes to use
+  opt --no-index | Ignore package index
+  opt -f, --find-links <url> | Look for archives in this URL or directory
+cmd hash | Compute hashes of package archives | pip hash [options] <file> ...
+  opt -a, --algorithm <alg> | The hash algorithm to use: sha256, sha384 or sha512
+cmd completion | Generate shell completion script | pip completion --bash, --zsh, --fish or --powershell
+  opt -b, --bash | Emit completion code for bash
+  opt -z, --zsh | Emit completion code for zsh
+  opt -f, --fish | Emit completion code for fish
+  opt -p, --powershell | Emit completion code for powershell
+cmd debug | Show information useful for debugging | pip debug
+  opt --platform <platform> | Show compatible tags for the given platform
+  opt --python-version <version> | Show compatible tags for the given Python version
+  opt --implementation <impl> | Show compatible tags for the given implementation
+  opt --abi <abi> | Show compatible tags for the given ABI
+cmd help | Show help for commands | pip help [command]
+cmd inspect | Inspect the content of a Python environment | pip inspect [options]
+  opt --local | Do not list globally-installed packages in a virtualenv
+  opt --user | Only output packages installed in user-site
+  opt --path <path> | Restrict to the specified installation path for listing packages
+cmd index | Inspect information available from package indexes | pip index versions <package>
+cmd index versions | List the available versions of a package | pip index versions <package>
+  opt --pre | Include pre-release and development versions
+  opt --ignore-requires-python | Ignore the Requires-Python information
+  opt --platform <platform> | Only use wheels compatible with the given platform
+  opt --python-version <version> | Python version of the target interpreter
+  opt --implementation <impl> | Only use wheels compatible with this Python implementation
+  opt --abi <abi> | Only use wheels compatible with this Python ABI
+  opt --only-binary <formats> | Do not use source packages
+  opt --no-binary <formats> | Do not use binary packages
+  opt -i, --index-url <url> | Base URL of the Python Package Index
+  opt --extra-index-url <url> | Extra URLs of package indexes to use
+  opt --no-index | Ignore package index
+  opt -f, --find-links <url> | Look for archives in this URL or directory
+
