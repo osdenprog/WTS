@@ -2,15 +2,15 @@
 ; Noncommercial license with attribution - see LICENSE and NOTICE.
 ;
 ; NSIS 3 script (Modern UI 2). Build with:   makensis installer\NSIS\WTS.nsi
-; Output: installer\NSIS\dist\WTS-Setup-1.0.2.exe  (create the dist folder first; build-installer.bat does it)
+; Output: installer\NSIS\dist\WTS-Setup-1.0.1.exe  (create the dist folder first; build-installer.bat does it)
 ;
 ; Per-user install (no admin rights). Appears in Windows Settings > Apps and in the classic Control Panel
-; "Programs and Features" with an Uninstall button. Silent install: WTS-Setup-1.0.2.exe /S
+; "Programs and Features" with an Uninstall button. Silent install: WTS-Setup-1.0.1.exe /S
 
 Unicode true
 !define APPNAME   "WTS"
-!define VERSION   "1.0.2"
-!define VERSIONNUM "1.0.2.0"
+!define VERSION   "1.0.1"
+!define VERSIONNUM "1.0.1.0"
 !define PUBLISHER "OSden GK init"
 !define URL       "https://github.com/osdenprog/WTS"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WTS"
@@ -40,7 +40,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${APPNAME} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "WTS : Windows Terminal Smart.$\r$\nSmart autocomplete / autosuggest popup for Windows Terminal (WT): PowerShell, DOS, Git, etc.$\r$\n$\r$\nOriginal idea and base code by ${PUBLISHER}.$\r$\nFree for noncommercial use; commercial use requires a license."
+!define MUI_WELCOMEPAGE_TEXT "Autosuggest popup for PowerShell in Windows Terminal.$\r$\n$\r$\nOriginal idea and base code by ${PUBLISHER}.$\r$\nFree for noncommercial use; commercial use requires a license."
 !define MUI_FINISHPAGE_TITLE "${APPNAME} is installed"
 !define MUI_FINISHPAGE_TEXT "Open a NEW Windows Terminal tab and pick $\"PowerShell + WTS$\" from the dropdown.$\r$\n$\r$\nUninstall any time from Windows Settings > Apps > ${APPNAME}."
 !define MUI_FINISHPAGE_RUN

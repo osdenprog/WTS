@@ -17,16 +17,12 @@ $script:WTS = @{
     Ui = $null; Visible = $false
     Items = @(); Index = 0
     Chords = @(); Paused = $false
-    FolderRules = @(); BaseSettings = $null; FolderCwd = $null
-    Shared = $null         # results published by the background worker (core\Worker.ps1); key handlers only read it
-    Worker = $null; Cwd = ''; Requested = @(); Stale = $false; HistoryPath = $null
-    LastEnter = [DateTime]::MinValue; OrigChords = @{}; LastLog = $null; SkipRun = 0
 }
 
 function Sync-WTSSettings {
-    # Reload settings when the file changed (checked at most every 3 s).
+    # Reload settings when the file changed (checked at most every 1.5 s).
     $now = [DateTime]::UtcNow
-    if (($now - $script:WTS.LastSettingsCheck).TotalMilliseconds -lt 3000) { return }
+    if (($now - $script:WTS.LastSettingsCheck).TotalMilliseconds -lt 1500) { return }
     $script:WTS.LastSettingsCheck = $now
     try {
         $reload = $false
@@ -46,63 +42,24 @@ function Sync-WTSSettings {
 }
 
 function Get-WTSCandidates {
-    # Asks the providers for this line and returns the best items. Everything here is in-memory work:
-    # sorting is a native parallel-array sort (no Sort-Object / Add-Member per item), de-duplication a HashSet.
-    [CmdletBinding()] param([string]$Line, [int]$Cursor, [string[]]$Include = @(), [switch]$All)
-    Initialize-WTSShared
-    $script:WTS.Requested = $Include
-    $items = New-Object System.Collections.Generic.List[object]
-    $keys = New-Object System.Collections.Generic.List[double]
+    [CmdletBinding()] param([string]$Line, [int]$Cursor)
+    $all = [System.Collections.Generic.List[object]]::new()
     $seq = 0
-    foreach ($p in (Get-WTSActiveProvider -Line $Line -Cursor $Cursor -Include $Include -All:$All)) {
-        $t0 = Get-WTSTick
+    foreach ($p in (WTS-GetProvider)) {
         try {
             foreach ($x in @(& $p.GetCompletions $Line $Cursor)) {
                 if ($null -eq $x) { continue }
-                $items.Add($x)
-                $keys.Add(([double]$x.Score) * 1000000.0 - $seq)      # unique key: score first, then provider order
+                Add-Member -InputObject $x -NotePropertyName Order -NotePropertyValue $seq -Force
                 $seq++
+                $all.Add($x)
             }
         } catch { Write-WTSLog "provider $($p.Name): $_" }
-        $ms = Get-WTSElapsedMs $t0
-        Add-WTSPerf $p.Name $ms
-        Test-WTSSlowProvider $p $ms
     }
-    $u = $script:WTSUsage
-    if ($script:WTS.Settings.learning -and $u -and ($u.cmd.Count + $u.dir.Count) -gt 0 -and $items.Count -gt 0) {
-        # Learned usage: items you pick often (for this command / in this folder) rank higher.
-        try {
-            $ucmd = Get-WTSUsageCommand $Line $Cursor
-            $ucwd = [string]$script:WTS.Cwd
-            for ($i = 0; $i -lt $items.Count; $i++) {
-                $txt = [string]$items[$i].InsertText
-                $n = 0
-                $k1 = ($ucmd + '|' + $txt).ToLowerInvariant()
-                if ($u.cmd.ContainsKey($k1)) { $n += $u.cmd[$k1] }
-                $k2 = ($ucwd + '|' + $txt).ToLowerInvariant()
-                if ($u.dir.ContainsKey($k2)) { $n += 2 * $u.dir[$k2] }
-                if ($n -gt 0) {
-                    $b = [Math]::Min(0.9, 0.25 * [Math]::Log(1 + $n))
-                    $keys[$i] += $b * 1000000.0
-                    $items[$i].Score = [double]$items[$i].Score + $b
-                }
-            }
-        } catch { Write-WTSLog "usage boost: $_" }
+    $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $uniq = foreach ($x in ($all | Sort-Object @{ Expression = 'Score'; Descending = $true }, @{ Expression = 'Order'; Descending = $false })) {
+        if ($seen.Add([string]$x.InsertText)) { $x }
     }
-    $arr = $items.ToArray(); $ka = $keys.ToArray()
-    [System.Array]::Sort($ka, $arr)
-    [System.Array]::Reverse($arr)
-    $max = [int]$script:WTS.Settings.maxItems
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
-    $final = New-Object System.Collections.Generic.List[object]
-    foreach ($x in $arr) {
-        if ($seen.Add([string]$x.InsertText)) { $final.Add($x); if ($final.Count -ge $max) { break } }
-    }
-    $t1 = Get-WTSTick
-    $result = $final.ToArray()          # a plain array: passing the List itself to @() failed in PowerShell 7.7 ("Argument types do not match")
-    Update-WTSItemInfo -Items $result -Line $Line -Cursor $Cursor
-    Add-WTSPerf 'enrich' (Get-WTSElapsedMs $t1)
-    return $result
+    @($uniq | Select-Object -First ([int]$script:WTS.Settings.maxItems))
 }
 
 function Get-WTSWordLength {
@@ -111,26 +68,9 @@ function Get-WTSWordLength {
     [regex]::Match($seg, '[^\s|;&()]*$').Length
 }
 
-function Test-WTSInputPending {
-    # True when more keys are already waiting: then the popup update is skipped, the last key of the burst updates it.
-    if (-not $script:WTS.Settings.performance.skipWhileTyping) { return $false }
-    # Never skip more than 2 updates in a row, and only when the last update was slow: a wrong answer here must not hide the popup.
-    if ($script:WTS.SkipRun -ge 2) { $script:WTS.SkipRun = 0; return $false }
-    $last = $script:WTSPerf.Stages['popup']
-    if ($last -and $last.Last -lt 25) { $script:WTS.SkipRun = 0; return $false }
-    $pend = $false
-    try { $pend = [bool][Console]::KeyAvailable } catch { }
-    if ($pend) { $script:WTS.SkipRun = 1 + [int]$script:WTS.SkipRun } else { $script:WTS.SkipRun = 0 }
-    return $pend
-}
-
 function Update-WTSPopup {
-    [CmdletBinding()] param([switch]$Manual, [int]$ColDelta = 0, [string[]]$Include = @(), [switch]$All)
-    $t0 = Get-WTSTick
-    $script:WTS.Cwd = Get-WTSCwd
-    [void](Sync-WTSToggleRequests)
+    [CmdletBinding()] param([switch]$Manual, [int]$ColDelta = 0)
     Sync-WTSSettings
-    Update-WTSFolderSettings
     if (-not $script:WTS.Settings.enabled) { Hide-WTSPopup; return }
     $line = $null; $cursor = 0
     [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
@@ -140,8 +80,7 @@ function Update-WTSPopup {
             Hide-WTSPopup; return
         }
     }
-    $script:WTS.Stale = $false
-    $items = @(Get-WTSCandidates -Line $line -Cursor $cursor -Include $Include -All:$All)
+    $items = @(Get-WTSCandidates -Line $line -Cursor $cursor)
     if ($items.Count -eq 0) { Hide-WTSPopup; return }
     if (-not $Manual -and $items.Count -eq 1) {
         $it = $items[0]
@@ -155,8 +94,6 @@ function Update-WTSPopup {
     $script:WTS.Items = $items
     $script:WTS.Index = 0
     Show-WTSPopup -Items $items -Index 0 -Anchor $anchor
-    Step-WTSCounter 'Completed'
-    Add-WTSPerf 'popup' (Get-WTSElapsedMs $t0)
 }
 
 function Test-WTSPaused {
@@ -166,63 +103,9 @@ function Test-WTSPaused {
     [bool]$script:WTS.Paused
 }
 
-function Get-WTSToggleState {
-    # The two on/off switches shown in the popup footer: F = fuzzy match, H = history. "On" means the provider
-    # runs automatically on every key; manual (default) and off both show as off (Ctrl+Space still asks manual ones).
-    $r = @{ Fuzzy = $false; History = $false }
-    try {
-        foreach ($n in 'Fuzzy', 'History') {
-            $p = $script:WTSProviders | Where-Object { $_.Name -eq ($n + 'Provider') } | Select-Object -First 1
-            if ($p -and $p.Mode -eq 'auto') { $r[$n] = $true }
-        }
-    } catch { }
-    $r
-}
-
-function Set-WTSProviderToggle {
-    # Switches FuzzyProvider / HistoryProvider on (auto) or off for this tab. Returns $true when the state changed.
-    param([string]$Name, [bool]$On)
-    $p = $script:WTSProviders | Where-Object { $_.Name -eq $Name } | Select-Object -First 1
-    if (-not $p) { return $false }
-    $new = if ($On) { 'auto' } else { 'off' }
-    if ($p.Mode -eq $new) { return $false }
-    Set-WTSProviderMode $p $new
-    if ($On) { $script:WTSPerf.Over[$Name] = 0; [void]$script:WTSPerf.Demoted.Remove($Name) }
-    $script:WTSFuzzyCache.Word = ''
-    $true
-}
-
-function Sync-WTSToggleRequests {
-    # The F / H buttons of the popup only set a wish ($sync.WantFuzzy / WantHistory); it is applied here, on the shell thread.
-    $ui = $script:WTS.Ui
-    $changed = $false
-    if ($ui -and $ui.Sync.Ready) {
-        foreach ($n in 'Fuzzy', 'History') {
-            $v = $ui.Sync['Want' + $n]
-            if ($null -ne $v) {
-                $ui.Sync['Want' + $n] = $null
-                if (Set-WTSProviderToggle ($n + 'Provider') ([bool]$v)) { $changed = $true }
-            }
-        }
-    }
-    $changed
-}
-
 function Test-WTSPopupOpen {
-    param([switch]$Refresh)
-    if ($script:WTS.Stale) {
-        # the list on screen is from before keys that were skipped: close it, the key then does its normal job
-        $script:WTS.Stale = $false
-        Hide-WTSPopup
-        return $false
-    }
     $ui = $script:WTS.Ui
     $open = [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
-    if ($open -and (Sync-WTSToggleRequests) -and $Refresh) {
-        # F / H clicked in the popup, then Up/Down: show the new list first
-        Update-WTSPopup -Manual
-        $open = [bool]($script:WTS.Visible -and -not $ui.Sync.Hidden)
-    }
     if ($open) {
         # An item clicked with the mouse in the popup becomes the selected item.
         $ci = $ui.Sync.ClickIndex
@@ -249,76 +132,26 @@ function Complete-WTSSelected {
     if ($items.Count -eq 0) { Hide-WTSPopup; return }
     $it = $items[$script:WTS.Index]
     Hide-WTSPopup
-    if ([string]$it.Kind -eq 'Info') { return }     # the on/off note of Ctrl+F / Ctrl+H: nothing to insert
     $line = $null; $cursor = 0
     [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
     $start = [int]$it.ReplacementIndex; $len = [int]$it.ReplacementLength
     if ($start + $len -gt $line.Length) { return }
     [Microsoft.PowerShell.PSConsoleReadLine]::Replace($start, $len, [string]$it.InsertText)
     [Microsoft.PowerShell.PSConsoleReadLine]::SetCursorPosition($start + ([string]$it.InsertText).Length)
-    try { Add-WTSUsage -Item $it -Line $line -Cursor $start } catch { Write-WTSLog "usage: $_" }
 }
 
 #------------------------------------------------------------------------------
 # Key handler bodies (wrapped: a handler must never throw or write output)
 #------------------------------------------------------------------------------
 function Invoke-WTSManual {
-    # Ctrl+Space: every provider, including the ones that are switched off / manual.
-    try { Update-WTSPopup -Manual -All } catch { Write-WTSLog "Manual: $_ $($_.ScriptStackTrace)" }
-}
-
-function Invoke-WTSToggle {
-    # Ctrl+F / Ctrl+H: switch the fuzzy / history provider on or off for this tab and refresh the popup.
-    # On = asked on every key (and this press shows its results at once); off = not asked (Ctrl+Space still asks it).
-    param([string]$Provider)
-    try {
-        $p = $script:WTSProviders | Where-Object { $_.Name -eq $Provider } | Select-Object -First 1
-        if (-not $p) { return }
-        $on = ($p.Mode -ne 'auto')
-        [void](Set-WTSProviderToggle $Provider $on)
-        $inc = if ($on) { @($Provider) } else { @() }      # first press after "on": History also lists lines that merely contain the text
-        Update-WTSPopup -Manual -Include $inc
-        if (-not $script:WTS.Visible) {
-            # nothing to list: show a one-line note so that the press is not silent (picking it changes nothing)
-            $label = if ($Provider -eq 'FuzzyProvider') { 'Fuzzy match' } else { 'History' }
-            $line = $null; $cursor = 0
-            [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-            $anchor = Get-WTSAnchor -ReplacementIndex $cursor -Cursor $cursor -ColDelta 0
-            if ($anchor) {
-                $note = [pscustomobject]@{
-                    Display = ($label + ': ' + $(if ($on) { 'ON' } else { 'OFF' })); InsertText = ''
-                    ReplacementIndex = $cursor; ReplacementLength = 0; Kind = 'Info'; Score = 0.0; Provider = 'WTS'
-                    Tooltip = ($label + ' is now ' + $(if ($on) { 'ON' } else { 'OFF' }) + ' in this tab. Ctrl+F toggles fuzzy match, Ctrl+H toggles history; the F and H buttons in the popup footer show the state. Change the default in the Settings window.')
-                }
-                $script:WTS.Items = @($note); $script:WTS.Index = 0
-                Show-WTSPopup -Items $script:WTS.Items -Index 0 -Anchor $anchor
-            }
-        }
-    } catch { Write-WTSLog "Toggle $Provider : $_ $($_.ScriptStackTrace)" }
-}
-
-function Invoke-WTSHousekeeping {
-    # Called when you press Enter (you are waiting for the command anyway): cheap refreshes that must not happen while typing.
-    try {
-        $now = [DateTime]::UtcNow
-        if (($now - $script:WTSSnapStamp).TotalSeconds -gt 30) { [void](Update-WTSSnapshot) }
-        Request-WTSHistory
-        $cwd = Get-WTSCwd
-        if ($cwd) { $script:WTS.Cwd = $cwd; if (Get-WTSGitRoot $cwd) { [void](Get-WTSGitInfo $cwd) } }
-    } catch { Write-WTSLog "housekeeping: $_" }
+    try { Update-WTSPopup -Manual } catch { Write-WTSLog "Manual: $_ $($_.ScriptStackTrace)" }
 }
 
 function Invoke-WTSChar {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([string]$Key.KeyChar)
-    $script:WTSPerf.Counter.Pressed++
     try {
-        if (($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused)) -or $script:WTS.Visible) {
-            if (Test-WTSInputPending) { $script:WTSPerf.Counter.Skipped++; if ($script:WTS.Visible) { $script:WTS.Stale = $true }; return }
-            $t0 = Get-WTSTick
-            Update-WTSPopup -ColDelta 1
-            Add-WTSPerf 'key' (Get-WTSElapsedMs $t0)
-        }
+        if (($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused)) -or $script:WTS.Visible) { Update-WTSPopup -ColDelta 1 }
     } catch { Write-WTSLog "Char: $_ $($_.ScriptStackTrace)" }
 }
 
@@ -331,20 +164,17 @@ function Invoke-WTSBackspace {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar($Key, $Arg)
     try {
-        if ($script:WTS.Visible -or ($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused))) {
-            if (Test-WTSInputPending) { $script:WTSPerf.Counter.Skipped++; if ($script:WTS.Visible) { $script:WTS.Stale = $true }; return }
-            Update-WTSPopup -ColDelta -1
-        }
+        if ($script:WTS.Visible -or ($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused))) { Update-WTSPopup -ColDelta -1 }
     } catch { Write-WTSLog "Backspace: $_" }
 }
 
 function Invoke-WTSUp {
-    if (Test-WTSPopupOpen -Refresh) { Move-WTSSelection -1; return }
+    if (Test-WTSPopupOpen) { Move-WTSSelection -1; return }
     [Microsoft.PowerShell.PSConsoleReadLine]::PreviousHistory()
 }
 
 function Invoke-WTSDown {
-    if (Test-WTSPopupOpen -Refresh) { Move-WTSSelection 1; return }
+    if (Test-WTSPopupOpen) { Move-WTSSelection 1; return }
     [Microsoft.PowerShell.PSConsoleReadLine]::NextHistory()
 }
 
@@ -359,7 +189,6 @@ function Invoke-WTSEnter {
         if (-not $same) { Complete-WTSSelected; return }
         Hide-WTSPopup
     }
-    Invoke-WTSHousekeeping
     [Microsoft.PowerShell.PSConsoleReadLine]::AcceptLine()
 }
 
@@ -390,8 +219,6 @@ function Register-WTSKeyHandlers {
     $kb = $script:WTS.Settings.keyBindings
     $defs = @(
         @{ Chord = $kb.open;      Name = 'Open';      Script = { Invoke-WTSManual } },
-        @{ Chord = $kb.fuzzy;     Name = 'Fuzzy';     Script = { Invoke-WTSToggle 'FuzzyProvider' } },
-        @{ Chord = $kb.history;   Name = 'History';   Script = { Invoke-WTSToggle 'HistoryProvider' } },
         @{ Chord = 'UpArrow';     Name = 'Up';        Script = { Invoke-WTSUp } },
         @{ Chord = 'DownArrow';   Name = 'Down';      Script = { Invoke-WTSDown } },
         @{ Chord = 'Enter';       Name = 'Enter';     Script = { Invoke-WTSEnter } },
@@ -404,17 +231,7 @@ function Register-WTSKeyHandlers {
         @{ Chord = 'Backspace';   Name = 'Backspace'; Script = { param($key, $arg) Invoke-WTSBackspace $key $arg } }
     )
     $ok = 0
-    $script:WTS.OrigChords = @{}
-    try {
-        $bound = @(Get-PSReadLineKeyHandler -Bound -ErrorAction SilentlyContinue)
-        foreach ($c in @($kb.fuzzy, $kb.history)) {
-            if (-not $c) { continue }
-            $h = $bound | Where-Object { $_.Key -ieq $c } | Select-Object -First 1
-            $script:WTS.OrigChords[$c] = $(if ($h) { [string]$h.Function } else { '' })
-        }
-    } catch { }
     foreach ($d in $defs) {
-        if (-not $d.Chord) { continue }
         try {
             Set-PSReadLineKeyHandler -Chord $d.Chord -ScriptBlock $d.Script `
                 -BriefDescription "WTS $($d.Name)" -Description "WTS $($d.Name)"
@@ -447,12 +264,9 @@ function WTS-Enable {
     $ok = Register-WTSKeyHandlers
     $script:WTS.Enabled = $true
     $script:WTS.LastSettingsCheck = [DateTime]::UtcNow
-    # Slow things go to the background worker (catalog, command names, history); the completer is warmed up here once.
-    try { Start-WTSBackground } catch { Write-WTSLog "background: $_" }
+    # Warm up the completer so the first popup is not slow.
     try { [void][System.Management.Automation.CommandCompletion]::CompleteInput('Get-Chi', 7, $null) } catch { }
-    try { Import-WTSUsage } catch { }
-    $kbn = $script:WTS.Settings.keyBindings
-    Write-Host "WTS enabled ($ok key handlers). Just type, or press $($kbn.open) for everything, $($kbn.fuzzy) fuzzy, $($kbn.history) history." -ForegroundColor Cyan
+    Write-Host "WTS enabled ($ok key handlers). Press $($script:WTS.Settings.keyBindings.open) or just type." -ForegroundColor Cyan
     Write-Host '  WTS - original idea and base code by OSden GK init. Noncommercial license, see LICENSE.' -ForegroundColor DarkGray
 }
 
@@ -467,18 +281,11 @@ function WTS-Disable {
         'Backspace' = 'BackwardDeleteChar'; 'Ctrl+Spacebar' = 'MenuComplete'
     }
     foreach ($chord in ($script:WTS.Chords | Select-Object -Unique)) {
-        if ($script:WTS.OrigChords.ContainsKey($chord)) {
-            $orig = [string]$script:WTS.OrigChords[$chord]
-            try { if ($orig) { Set-PSReadLineKeyHandler -Chord $chord -Function $orig } else { Remove-PSReadLineKeyHandler -Chord $chord } } catch { }
-            continue
-        }
         $fn = if ($restore.ContainsKey($chord)) { $restore[$chord] } elseif ($chord -ieq $script:WTS.Settings.keyBindings.open) { 'MenuComplete' } else { 'SelfInsert' }
         try { Set-PSReadLineKeyHandler -Chord $chord -Function $fn } catch { }
     }
     $script:WTS.Chords = @()
     Stop-WTSUi
-    Stop-WTSWorker
-    try { Save-WTSUsage } catch { }
     Write-Host 'WTS disabled.' -ForegroundColor DarkGray
 }
 
@@ -518,24 +325,13 @@ function WTS-Status {
         Handlers     = ($script:WTS.Chords | Select-Object -Unique).Count
         SettingsFile = $script:WTS.SettingsPath
         TerminalTheme = if ($script:WTS.ThemeName) { $script:WTS.ThemeName } else { '(off)' }
-        Learning     = $script:WTS.Settings.learning
-        HighlightMatch = $script:WTS.Settings.highlightMatch
-        Snippets     = @($script:WTS.Settings.snippets.Keys).Count
-        FolderRules  = @($script:WTS.FolderRules).Count
-        Profile      = $(try { (Get-WTSProfileName).Name } catch { '' })
-        LastLog      = $script:WTS.LastLog
-        Worker       = $(if (Test-WTSWorkerReady) { 'running' } elseif ($script:WTS.Worker) { 'starting' } else { 'off (compat mode)' })
-        ProviderModes = ((WTS-GetProvider | ForEach-Object { "$($_.Name)=$($_.Mode)" }) -join ', ')
-        FuzzyKey     = $script:WTS.Settings.keyBindings.fuzzy
-        HistoryKey   = $script:WTS.Settings.keyBindings.history
     }
 }
 
 function WTS-CompletionTest {
-    [CmdletBinding()] param([string]$Line = 'Get-Chi', [switch]$All)
+    [CmdletBinding()] param([string]$Line = 'Get-Chi')
     if (-not $script:WTS.Settings) { [void](WTS-ImportSettings) }
-    $script:WTS.Cwd = Get-WTSCwd
-    Get-WTSCandidates -Line $Line -Cursor $Line.Length -All:$All | Select-Object Display, Kind, ReplacementIndex, ReplacementLength, Provider
+    Get-WTSCandidates -Line $Line -Cursor $Line.Length | Select-Object Display, Kind, ReplacementIndex, ReplacementLength, Provider
 }
 
 function WTS-PopupTest {

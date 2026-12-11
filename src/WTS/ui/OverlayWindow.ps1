@@ -33,7 +33,6 @@ public static class WTSNative {
 
 function Write-WTSLog {
     param([string]$Message)
-    $script:WTS.LastLog = ("{0:HH:mm:ss} {1}" -f (Get-Date), $Message)     # shown by WTS-Status even without WTS_DEBUG
     if (-not $env:WTS_DEBUG) { return }
     try { Add-Content -LiteralPath (Join-Path $env:TEMP 'WTS.log') -Value ("{0:HH:mm:ss.fff} {1}" -f (Get-Date), $Message) } catch { }
 }
@@ -53,7 +52,6 @@ function Start-WTSUi {
         Version = (Get-WTSModuleVersion)
         ClickIndex = -1
         Paused = [bool]$script:WTS.Paused
-        WantFuzzy = $null; WantHistory = $null
         FontFace = $script:WTS.FontFace
         Palettes = @{ dark = (Get-WTSPalette 'dark'); light = (Get-WTSPalette 'light') }
         SettingsPath = (Get-WTSUserSettingsPath)
@@ -125,17 +123,15 @@ function Get-WTSAnchor {
     $pad    = [double]$pos.padding * $f
 
     $raw  = $Host.UI.RawUI
-    $wsz  = $raw.WindowSize
-    $cpos = $raw.CursorPosition          # one console call each (they are slow under ConPTY)
-    $cols = [Math]::Max(1, [int]$wsz.Width)
-    $rows = [Math]::Max(1, [int]$wsz.Height)
+    $cols = [Math]::Max(1, [int]$raw.WindowSize.Width)
+    $rows = [Math]::Max(1, [int]$raw.WindowSize.Height)
     $cw = ($client.Right - $client.Left) - (2 * $pad)
     $ch = ($client.Bottom - $client.Top) - $chrome - $pad
     $cellW = $cw / $cols
     $cellH = $ch / $rows
 
-    $cx = [int]$cpos.X + $ColDelta
-    $cy = [int]$cpos.Y - [int]$raw.WindowPosition.Y
+    $cx = [int]$raw.CursorPosition.X + $ColDelta
+    $cy = [int]$raw.CursorPosition.Y - [int]$raw.WindowPosition.Y
     $startCol = $cx - ($Cursor - $ReplacementIndex)
     if ($startCol -lt 0 -or $startCol -gt $cols) { $startCol = [Math]::Max(0, $cx) }
 
@@ -158,16 +154,12 @@ function Show-WTSPopup {
     if (-not $ui) { if (-not (Start-WTSUi)) { return }; $ui = $script:WTS.Ui }
     $ui.Sync.TargetHwnd = $Anchor.Hwnd
     $rows = foreach ($it in $Items) {
-        $mt = [int[]]@()
-        if ($it.PSObject.Properties['Match'] -and $it.Match) { $mt = [int[]]@($it.Match) }
-        [pscustomobject]@{ Display = [string]$it.Display; Kind = [string]$it.Kind; Tooltip = [string]$it.Tooltip; Match = $mt }
+        [pscustomobject]@{ Display = [string]$it.Display; Kind = [string]$it.Kind; Tooltip = [string]$it.Tooltip }
     }
-    $tg = Get-WTSToggleState
     Send-WTSUi 'ActShow' ([pscustomobject]@{
         Items = @($rows); Index = $Index; X = $Anchor.X; RowTop = $Anchor.RowTop; RowBottom = $Anchor.RowBottom
         Hwnd = [int64]$Anchor.Hwnd
         ThemeOn = [bool]$script:WTS.Settings.useTerminalTheme
-        Fuzzy = [bool]$tg.Fuzzy; History = [bool]$tg.History
     })
     $script:WTS.Visible = $true
 }
@@ -183,7 +175,7 @@ function Select-WTSPopupIndex {
 }
 
 function Get-WTSModuleVersion {
-    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.2' }
+    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.1' }
 }
 
 function WTS-About {

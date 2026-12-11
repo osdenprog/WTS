@@ -29,7 +29,7 @@ function global:Show-WTSAboutUi {
  <StackPanel Margin="18">
   <TextBlock Text="WTS" FontSize="26" FontWeight="SemiBold" Foreground="$($c.accent)"/>
   <TextBlock Text="Version $ver" Foreground="$($c.muted)" Margin="0,2,0,0"/>
-  <TextBlock Text="Windows Terminal Smart: smart autocomplete / autosuggest popup for Windows Terminal (PowerShell, DOS, Git, etc.)." TextWrapping="Wrap" Margin="0,8,0,0"/>
+  <TextBlock Text="Autosuggest popup for PowerShell in Windows Terminal." TextWrapping="Wrap" Margin="0,8,0,0"/>
 
   <TextBlock Text="Author" FontWeight="SemiBold" Foreground="$($c.accent)" Margin="0,16,0,3"/>
   <TextBlock Text="Original idea and base code by OSden GK init." TextWrapping="Wrap"/>

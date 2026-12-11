@@ -143,17 +143,3 @@ function WTS-GetTerminalTheme {
         }
     }
 }
-
-function Get-WTSProfileName {
-    # Name and GUID of the Windows Terminal profile this shell runs in (from WT_PROFILE_ID), or $null.
-    $path = Get-WTTerminalSettingsPath
-    if (-not $path) { return $null }
-    $wantId = ([string]$env:WT_PROFILE_ID).Trim('{}')
-    if (-not $wantId) { return $null }
-    try { $cfg = ConvertFrom-WTJsonc (Get-Content -LiteralPath $path -Raw -ErrorAction Stop) } catch { return $null }
-    $node = $cfg.profiles
-    $list = if ($node.list) { @($node.list) } else { @($node) }
-    $prof = $list | Where-Object { $_.guid -and ([string]$_.guid).Trim('{}') -ieq $wantId } | Select-Object -First 1
-    if (-not $prof) { return $null }
-    [pscustomobject]@{ Name = [string]$prof.name; Guid = $wantId }
-}
