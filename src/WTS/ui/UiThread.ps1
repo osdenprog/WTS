@@ -9,6 +9,33 @@
 #------------------------------------------------------------------------------
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
+# A double-click in the popup presses Tab in the terminal (Tab completes with the highlighted item). The key is sent with the
+# Win32 call keybd_event (own tiny type WTSKeys, compiled while the popup thread is idle after start-up): it needs no message loop and
+# does not wait for the terminal. SendKeys.Send did nothing here (no key arrived), SendWait froze the popup: both only as fallback.
+function global:Initialize-WTSKeys {
+    try {
+        if ('WTSKeys' -as [type]) { return $true }
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class WTSKeys {
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    public static void Tap(byte vk, byte scan) { keybd_event(vk, scan, 0, UIntPtr.Zero); keybd_event(vk, scan, 2, UIntPtr.Zero); }
+}
+'@
+        return [bool]('WTSKeys' -as [type])
+    } catch { return $false }
+}
+function global:Write-WTSUiLog {
+    param([string]$Message)
+    try { Add-Content -LiteralPath (Join-Path $env:TEMP 'WTS.log') -Value ('{0:HH:mm:ss.fff} ui {1}' -f (Get-Date), $Message) -Encoding UTF8 } catch { }
+}
+function global:Send-WTSTabKey {
+    $how = 'none'
+    try { if (Initialize-WTSKeys) { [WTSKeys]::Tap(9, 15); $how = 'keybd_event' } } catch { }
+    if ($how -eq 'none') { try { [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); $how = 'SendWait' } catch { } }
+    if ($env:WTS_DEBUG) { Write-WTSUiLog ('tab key sent with ' + $how) }
+}
 . (Join-Path $sync.ModuleRoot 'ui\SettingsWindow.ps1')
 . (Join-Path $sync.ModuleRoot 'ui\AboutWindow.ps1')
 
@@ -192,6 +219,8 @@ $xaml = @"
        </Button>
       </StackPanel>
      </Border>
+     <TextBlock x:Name="LangTag" DockPanel.Dock="Left" Text="" Visibility="Collapsed" FontWeight="Bold" FontSize="$hintSize" Foreground="$($c.accent)" VerticalAlignment="Center" Margin="0,0,10,0"
+      ToolTip="Language provider active here: only this language is suggested"/>
      <Button x:Name="Gear" Content="$gear" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
       Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Settings"/>
      <Button x:Name="ModeBtn" Content="$modeGlyph" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
@@ -219,7 +248,7 @@ $xaml = @"
        <Line x:Name="EyeX" X1="2" Y1="14.5" X2="14" Y2="1.5" Stroke="$mutedHex" StrokeThickness="1.7" Visibility="Collapsed"/>
       </Canvas></Viewbox>
      </Button>
-     <TextBlock x:Name="Hint" Text="Up/Down   Enter/Tab insert   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="$hintSize" VerticalAlignment="Center"/>
+     <TextBlock x:Name="Hint" Text="Up/Down   Tab / double-click insert   Enter run   Esc close   Ctrl+Space open" Foreground="$($c.muted)" FontSize="$hintSize" VerticalAlignment="Center"/>
     </DockPanel>
    </Border>
    <Grid x:Name="Grips" Grid.Row="0" Grid.RowSpan="2" Visibility="$gripVis">
@@ -316,6 +345,17 @@ $global:wtasWin.FindName('HBtn').Add_Click({
     Set-WTSToggleState
 })
 
+# Language tag in the footer, between brackets: (Python), (C#) ... shown while a language provider is active.
+function global:Set-WTSLangTag {
+    param([string]$Tag)
+    try {
+        $t = $global:wtasWin.FindName('LangTag')
+        $t.Text = $Tag
+        $t.Visibility = if ($Tag) { 'Visible' } else { 'Collapsed' }
+        $t.Foreground = if ($global:wtasBrushAccent) { $global:wtasBrushAccent } else { $t.Foreground }
+    } catch { }
+}
+
 function global:Set-WTSMode {
     param([string]$Mode)
     $p = $sync.Palettes[$Mode]
@@ -346,6 +386,7 @@ function global:Set-WTSMode {
     $global:wtasBrushAccent = ConvertTo-WTSBrush $p.accent
     $global:wtasBrushMuted = $mutedBrush
     Set-WTSToggleState
+    try { $w.FindName('LangTag').Foreground = $global:wtasBrushAccent } catch { }
     foreach ($lbi in $global:wtasList.Items) {
         $sp = $lbi.Content
         $sp.Children[0].Foreground = $global:wtasBrushAccent
@@ -382,6 +423,7 @@ function global:Set-WTSZoom {
     }
     $w.FindName('Hint').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
     foreach ($n in 'Gear', 'ModeBtn', 'Detail') { $w.FindName($n).FontSize = $Size }
+    $w.FindName('LangTag').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
     $icoSize = [Math]::Round($Size * 1.35)
     foreach ($n in 'AboutIcon', 'HelpIcon', 'EyeIcon', 'FIcon', 'HIcon') { $w.FindName($n).Width = $icoSize; $w.FindName($n).Height = $icoSize }
     $baseW = if ($global:wtasUseIcons) { 24 } else { 18 }
@@ -531,21 +573,41 @@ foreach ($gn in 'GripL', 'GripR', 'GripT', 'GripB', 'GripTL', 'GripTR', 'GripBL'
 }
 
 # Click an item in the list to select it (the description follows); double-click inserts it.
+$global:wtasLastClick = @{ T = 0L; I = -1 }
 $global:wtasList.Add_PreviewMouseLeftButtonDown({
     param($sender, $e)
     try {
-        $o = $e.OriginalSource
+        # Which item is under the mouse: a hit test returns a real visual (the OriginalSource can be a Run of the highlighted text,
+        # which is not a visual: clicks on the letters of an item were ignored before).
+        $o = $null
+        try { $hit = [System.Windows.Media.VisualTreeHelper]::HitTest($sender, $e.GetPosition($sender)); if ($hit) { $o = $hit.VisualHit } } catch { }
+        if (-not $o) { $o = $e.OriginalSource }
         while ($o -and -not ($o -is [System.Windows.Controls.ListBoxItem])) {
             if ($o -is [System.Windows.Media.Visual]) { $o = [System.Windows.Media.VisualTreeHelper]::GetParent($o) }
+            elseif ($o -is [System.Windows.ContentElement]) { $o = [System.Windows.LogicalTreeHelper]::GetParent($o) }
             else { $o = $null }
         }
-        if (-not $o) { return }
+        if (-not $o) { if ($env:WTS_DEBUG) { Write-WTSUiLog 'click: no item under the mouse' }; return }
+        $sw0 = [System.Diagnostics.Stopwatch]::StartNew()
         $sender.SelectedItem = $o
-        $sync.ClickIndex = [int]$sender.SelectedIndex
-        Update-WTSDetail
-        if ($e.ClickCount -ge 2) { [System.Windows.Forms.SendKeys]::SendWait('{TAB}') }
+        $idx = [int]$sender.SelectedIndex
+        $sync.ClickIndex = $idx
+        # double-click = two clicks on the same item within the system double-click time (WPF also asks for the same pixel area: too strict)
+        $now = [Environment]::TickCount64
+        $lc = $global:wtasLastClick
+        $dbl = ($e.ClickCount -ge 2) -or ($lc.I -eq $idx -and ($now - $lc.T) -le 500)
+        if ($dbl) { $global:wtasLastClick = @{ T = 0L; I = -1 } } else { $global:wtasLastClick = @{ T = $now; I = $idx } }
+        if ($dbl) { Send-WTSTabKey }
+        else {
+            # the highlight is drawn first; the description follows right after (a click must feel instant)
+            [void]$global:wtasWin.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::Normal, [Action]{ try { Update-WTSDetail } catch { } })
+        }
         $e.Handled = $true
-    } catch { }
+        if ($env:WTS_DEBUG) {
+            $fg = $false; try { $fg = ([WTSNative]::GetForegroundWindow() -eq $sync.TargetHwnd) } catch { }
+            Write-WTSUiLog ('click x{0} item {1} double={2} terminalForeground={3}: {4} ms' -f $e.ClickCount, $idx, $dbl, $fg, $sw0.ElapsedMilliseconds)
+        }
+    } catch { if ($env:WTS_DEBUG) { Write-WTSUiLog ('click error: ' + $_) } }
 })
 
 # Text selection in the description: done by hand because the popup never takes keyboard focus.
@@ -679,7 +741,8 @@ $global:wtasWin.Add_PreviewMouseWheel({
         $lst = $global:wtasList
         $pt = $e.GetPosition($lst)
         if ($pt.X -ge 0 -and $pt.Y -ge 0 -and $pt.X -le $lst.ActualWidth -and $pt.Y -le $lst.ActualHeight) {
-            $sv = Get-WTSScrollViewer $lst
+            $sv = $global:wtasListSv
+            if (-not $sv) { $sv = Get-WTSScrollViewer $lst; $global:wtasListSv = $sv }      # found once, not on every wheel step
             if ($sv) {
                 for ($i = 0; $i -lt 2; $i++) { if ($e.Delta -gt 0) { $sv.LineUp() } else { $sv.LineDown() } }
                 $e.Handled = $true
@@ -751,6 +814,7 @@ $sync.ActShow = [Action[object]]{
         Set-WTSEyeState
         $global:wtasTog['F'] = [bool]$d.Fuzzy; $global:wtasTog['H'] = [bool]$d.History
         Set-WTSToggleState
+        Set-WTSLangTag ([string]$d.Lang)
         $global:wtasWin.FindName('ModeBtn').Visibility = if ($d.ThemeOn) { 'Collapsed' } else { 'Visible' }
         $list.SelectedIndex = [Math]::Min([Math]::Max(0, [int]$d.Index), $list.Items.Count - 1)
         $list.ScrollIntoView($list.SelectedItem)
@@ -833,5 +897,6 @@ $global:wtasTimer.Add_Tick({
 $global:wtasTimer.Start()
 
 $sync.Dispatcher = [System.Windows.Threading.Dispatcher]::CurrentDispatcher
+[void]$sync.Dispatcher.BeginInvoke([System.Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{ try { [void](Initialize-WTSKeys) } catch { } })
 $sync.Ready = $true
 [System.Windows.Threading.Dispatcher]::Run()

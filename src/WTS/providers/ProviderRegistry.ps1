@@ -6,6 +6,7 @@
 #   Display, InsertText, ReplacementIndex, ReplacementLength, Tooltip, Kind,
 #   Score, Provider
 # -Mode auto|manual|off (or -Enable = auto): manual providers are asked only on request (their chord, or Ctrl+Space).
+# Optional -Tag text (for example '(Python)'): shown in the popup footer while the provider's context is active.
 # Optional -Context scriptblock (param($line,$cursor) -> $true/$false): the provider is asked only while its
 # context is true (used by the language providers: Python code only inside python, C# only inside C# ...).
 # -Exclusive: while its context is true, every provider that is not also active in this context is skipped.
@@ -37,6 +38,7 @@ function WTS-RegisterProvider {
         [Parameter(Mandatory)][scriptblock]$GetCompletions,
         [scriptblock]$Context,
         [switch]$Exclusive,
+        [string]$Tag = '',
         [ValidateSet('auto', 'manual', 'off')][string]$Mode,
         [switch]$Enable
     )
@@ -51,6 +53,7 @@ function WTS-RegisterProvider {
         Mode           = $m
         Context        = $Context
         Exclusive      = $Exclusive.IsPresent
+        Tag            = $Tag
         Order          = $script:WTSProviders.Count
     }
     $script:WTSProviders.Add($provider)
@@ -76,6 +79,7 @@ function Get-WTSActiveProvider {
     param([string]$Line, [int]$Cursor, [string[]]$Include = @(), [switch]$All)
     $res = New-Object System.Collections.Generic.List[object]
     $excl = $null
+    $script:WTS.ActiveLang = ''
     foreach ($p in $script:WTSProviders) {
         $mode = $p.Mode
         if ($mode -eq 'off') { continue }
@@ -88,7 +92,7 @@ function Get-WTSActiveProvider {
         }
         $res.Add($p)
     }
-    if ($excl) { return $excl.ToArray() }
+    if ($excl) { $script:WTS.ActiveLang = [string]$excl[0].Tag; return $excl.ToArray() }
     return $res.ToArray()
 }
 

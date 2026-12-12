@@ -19,8 +19,9 @@ $script:WTS = @{
     Chords = @(); Paused = $false
     FolderRules = @(); BaseSettings = $null; FolderCwd = $null
     Shared = $null         # results published by the background worker (core\Worker.ps1); key handlers only read it
-    Worker = $null; Cwd = ''; Requested = @(); Stale = $false; HistoryPath = $null
+    Worker = $null; Cwd = ''; ActiveLang = ''; Requested = @(); Stale = $false; HistoryPath = $null
     LastEnter = [DateTime]::MinValue; OrigChords = @{}; LastLog = $null; SkipRun = 0
+    Pasting = $false; LastKeyTick = [long]0
 }
 
 function Sync-WTSSettings {
@@ -124,6 +125,40 @@ function Test-WTSInputPending {
     return $pend
 }
 
+function Test-WTSPasting {
+    # True while text is being PASTED (a burst of characters): the popup then stays hidden and is not updated per character,
+    # because that is slow and would flicker. A paste is recognised by keys already waiting in the input queue, or by two keys
+    # closer together than a person can type (performance.pasteGapMs, default 12 ms). It stays "pasting" while characters keep
+    # arriving without a pause (pasteHoldMs, default 40 ms); the first key typed after the paste brings the popup back.
+    # Called once per key press by the handlers (it also keeps the time of the previous key).
+    $perf = $script:WTS.Settings.performance
+    $now = Get-WTSTick
+    $gap = 1000000.0
+    if ($script:WTS.LastKeyTick -gt 0) { $gap = Get-WTSElapsedMs $script:WTS.LastKeyTick }
+    $script:WTS.LastKeyTick = $now
+    if ($perf -and $perf.pastePause -eq $false) { $script:WTS.Pasting = $false; return $false }
+    $minGap = 12; $hold = 40
+    try { if ($perf.pasteGapMs) { $minGap = [int]$perf.pasteGapMs }; if ($perf.pasteHoldMs) { $hold = [int]$perf.pasteHoldMs } } catch { }
+    $pend = $false
+    try { $pend = [bool][Console]::KeyAvailable } catch { }
+    if ($script:WTS.Pasting) {
+        if ($pend -or $gap -lt $hold) { return $true }
+        $script:WTS.Pasting = $false
+        return $false
+    }
+    if ($pend -or $gap -lt $minGap) { $script:WTS.Pasting = $true; return $true }
+    return $false
+}
+
+function Invoke-WTSPaste {
+    # Ctrl+V / Shift+Insert reaching PSReadLine (Windows Terminal normally pastes by itself: that case is caught by Test-WTSPasting).
+    try { Hide-WTSPopup } catch { }
+    $script:WTS.Pasting = $true
+    $script:WTS.LastKeyTick = Get-WTSTick
+    Step-WTSCounter 'Pasted'
+    [Microsoft.PowerShell.PSConsoleReadLine]::Paste()
+}
+
 function Update-WTSPopup {
     [CmdletBinding()] param([switch]$Manual, [int]$ColDelta = 0, [string[]]$Include = @(), [switch]$All)
     $t0 = Get-WTSTick
@@ -210,13 +245,17 @@ function Sync-WTSToggleRequests {
 
 function Test-WTSPopupOpen {
     param([switch]$Refresh)
-    if ($script:WTS.Stale) {
+    $ui = $script:WTS.Ui
+    $clicked = $false
+    try { $clicked = [bool]($ui -and $null -ne $ui.Sync.ClickIndex -and [int]$ui.Sync.ClickIndex -ge 0) } catch { }
+    if ($script:WTS.Stale -and -not $clicked) {
         # the list on screen is from before keys that were skipped: close it, the key then does its normal job
+        # (not when an item was clicked in the popup: the click is on exactly the list that is shown)
         $script:WTS.Stale = $false
         Hide-WTSPopup
         return $false
     }
-    $ui = $script:WTS.Ui
+    $script:WTS.Stale = $false
     $open = [bool]($script:WTS.Visible -and $ui -and -not $ui.Sync.Hidden)
     if ($open -and (Sync-WTSToggleRequests) -and $Refresh) {
         # F / H clicked in the popup, then Up/Down: show the new list first
@@ -313,6 +352,7 @@ function Invoke-WTSChar {
     [Microsoft.PowerShell.PSConsoleReadLine]::Insert([string]$Key.KeyChar)
     $script:WTSPerf.Counter.Pressed++
     try {
+        if (Test-WTSPasting) { Step-WTSCounter 'Pasted'; if ($script:WTS.Visible) { Hide-WTSPopup }; return }
         if (($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused)) -or $script:WTS.Visible) {
             if (Test-WTSInputPending) { $script:WTSPerf.Counter.Skipped++; if ($script:WTS.Visible) { $script:WTS.Stale = $true }; return }
             $t0 = Get-WTSTick
@@ -331,6 +371,7 @@ function Invoke-WTSBackspace {
     param($Key, $Arg)
     [Microsoft.PowerShell.PSConsoleReadLine]::BackwardDeleteChar($Key, $Arg)
     try {
+        if (Test-WTSPasting) { if ($script:WTS.Visible) { Hide-WTSPopup }; return }
         if ($script:WTS.Visible -or ($script:WTS.Settings.autoTrigger -and -not (Test-WTSPaused))) {
             if (Test-WTSInputPending) { $script:WTSPerf.Counter.Skipped++; if ($script:WTS.Visible) { $script:WTS.Stale = $true }; return }
             Update-WTSPopup -ColDelta -1
@@ -350,13 +391,16 @@ function Invoke-WTSDown {
 
 function Invoke-WTSEnter {
     if (Test-WTSPopupOpen) {
-        # If the highlighted item is already exactly what's typed, Enter runs the line.
-        $it = $script:WTS.Items[$script:WTS.Index]
-        $line = $null; $cursor = 0
-        [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
-        $same = $it -and ($it.ReplacementIndex + $it.ReplacementLength) -le $line.Length -and
-                ($line.Substring($it.ReplacementIndex, $it.ReplacementLength) -ceq $it.InsertText)
-        if (-not $same) { Complete-WTSSelected; return }
+        # Enter takes what is typed and runs it (default): the popup is only closed. Tab or a double-click in the popup completes
+        # with the highlighted item. Setting enterCompletes = true brings back the old behaviour (Enter inserts the highlighted item first).
+        if ($script:WTS.Settings.enterCompletes -eq $true) {
+            $it = $script:WTS.Items[$script:WTS.Index]
+            $line = $null; $cursor = 0
+            [Microsoft.PowerShell.PSConsoleReadLine]::GetBufferState([ref]$line, [ref]$cursor)
+            $same = $it -and ($it.ReplacementIndex + $it.ReplacementLength) -le $line.Length -and
+                    ($line.Substring($it.ReplacementIndex, $it.ReplacementLength) -ceq $it.InsertText)
+            if (-not $same) { Complete-WTSSelected; return }
+        }
         Hide-WTSPopup
     }
     Invoke-WTSHousekeeping
@@ -364,6 +408,7 @@ function Invoke-WTSEnter {
 }
 
 function Invoke-WTSTab {
+    if ($env:WTS_DEBUG) { Write-WTSLog ('tab: visible={0} stale={1} clickIndex={2} index={3}' -f $script:WTS.Visible, $script:WTS.Stale, $(try { $script:WTS.Ui.Sync.ClickIndex } catch { '?' }), $script:WTS.Index) }
     if (Test-WTSPopupOpen) { Complete-WTSSelected; return }
     [Microsoft.PowerShell.PSConsoleReadLine]::TabCompleteNext()
 }
@@ -400,6 +445,8 @@ function Register-WTSKeyHandlers {
         @{ Chord = 'LeftArrow';   Name = 'Left';      Script = { Invoke-WTSHideThen 'BackwardChar' } },
         @{ Chord = 'RightArrow';  Name = 'Right';     Script = { Invoke-WTSHideThen 'ForwardChar' } },
         @{ Chord = 'Ctrl+c';      Name = 'Cancel';    Script = { Invoke-WTSHideThen 'CopyOrCancelLine' } },
+        @{ Chord = 'Ctrl+v';      Name = 'Paste';     Script = { Invoke-WTSPaste } },
+        @{ Chord = 'Shift+Insert'; Name = 'Paste2';   Script = { Invoke-WTSPaste } },
         @{ Chord = 'Spacebar';    Name = 'Space';     Script = { Invoke-WTSSpace } },
         @{ Chord = 'Backspace';   Name = 'Backspace'; Script = { param($key, $arg) Invoke-WTSBackspace $key $arg } }
     )
@@ -464,7 +511,7 @@ function WTS-Disable {
         'UpArrow' = 'PreviousHistory'; 'DownArrow' = 'NextHistory'; 'Enter' = 'AcceptLine'
         'Tab' = 'TabCompleteNext'; 'Escape' = 'RevertLine'; 'LeftArrow' = 'BackwardChar'
         'RightArrow' = 'ForwardChar'; 'Ctrl+c' = 'CopyOrCancelLine'; 'Spacebar' = 'SelfInsert'
-        'Backspace' = 'BackwardDeleteChar'; 'Ctrl+Spacebar' = 'MenuComplete'
+        'Backspace' = 'BackwardDeleteChar'; 'Ctrl+Spacebar' = 'MenuComplete'; 'Ctrl+v' = 'Paste'; 'Shift+Insert' = 'Paste'
     }
     foreach ($chord in ($script:WTS.Chords | Select-Object -Unique)) {
         if ($script:WTS.OrigChords.ContainsKey($chord)) {

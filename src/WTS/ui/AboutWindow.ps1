@@ -41,6 +41,7 @@ function global:Show-WTSAboutUi {
   <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="- Free to use, modify and share for noncommercial purposes: personal use, study, research, non-profit work, and individuals using it as a personal tool."/>
   <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Text="- Commercial use (for-profit companies, or any product or service that is sold or monetized) requires a paid license from the Author."/>
   <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Text="- Every copy, fork or derivative must keep the license and this notice: Based on WTS. Original idea and base code by OSden GK init."/>
+  <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Text="- The name WTS (WTS : Windows Terminal Smart, the WTS- prefix, the logo) belongs to the Author: a fork or similar application must use another name, or buy the name / application from the Author."/>
   <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Text="- Contributions may be relicensed by the Author. Provided as is, without warranty. Governing law: State of Delaware, USA."/>
   <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Foreground="$($c.muted)" Text="Source-available license, not OSI open source. Full text: the LICENSE file. Commercial licensing: osdenprog@proton.me."/>
 

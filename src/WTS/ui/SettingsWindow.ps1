@@ -53,6 +53,7 @@ function global:Show-WTSSettingsUi {
   <CheckBox x:Name="ChkEnabled" Content="Enabled" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkTheme" Content="Use Windows Terminal theme (when off, a dark/light toggle appears in the popup)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkAuto" Content="Show suggestions while typing" Foreground="$($c.text)" Margin="0,4"/>
+  <CheckBox x:Name="ChkEnterComp" Content="Enter inserts the highlighted suggestion (off: Enter runs what you typed; Tab or double-click completes)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkDetails" Content="Show details panel" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkResize" Content="Allow resizing the popup with the mouse (drag edges and corners; double-click an edge to reset)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkZoom" Content="Zoom the popup: Ctrl + mouse wheel over it changes the font size" Foreground="$($c.text)" Margin="0,4"/>
@@ -72,6 +73,7 @@ function global:Show-WTSSettingsUi {
   </StackPanel>
   <CheckBox x:Name="ChkWorker" Content="Background worker: slow lookups run on another thread (restart the tab to apply)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkSkip" Content="Skip popup updates while more keys are waiting (smoother typing on slow computers)" Foreground="$($c.text)" Margin="0,4"/>
+  <CheckBox x:Name="ChkPaste" Content="Pause the popup while pasting (no suggestion for every pasted character)" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkTool" Content="Help for git, npm, docker, kubectl, winget, dotnet, gh, pip and Windows tools" Foreground="$($c.text)" Margin="0,4"/>
   <CheckBox x:Name="ChkSnippet" Content="My snippets (defined in settings.json)" Foreground="$($c.text)" Margin="0,4"/>
   <Grid Margin="0,8,0,0">
@@ -110,6 +112,7 @@ function global:Show-WTSSettingsUi {
     $f = { param($n) $w.FindName($n) }
     (& $f 'ChkEnabled').IsChecked = [bool]$cur.enabled
     (& $f 'ChkAuto').IsChecked = [bool]$cur.autoTrigger
+    (& $f 'ChkEnterComp').IsChecked = (Get-WTSJsonBool $cur 'enterCompletes' $false)
     (& $f 'ChkTheme').IsChecked = [bool]$cur.useTerminalTheme
     (& $f 'ChkDetails').IsChecked = [bool]$cur.showDetailsPanel
     (& $f 'ChkZoom').IsChecked = [bool]$cur.zoomOnWheel
@@ -124,6 +127,7 @@ function global:Show-WTSSettingsUi {
     if ($cur.PSObject.Properties['performance']) { $perf = $cur.performance }
     (& $f 'ChkWorker').IsChecked = (Get-WTSJsonBool $perf 'backgroundWorker' $true)
     (& $f 'ChkSkip').IsChecked = (Get-WTSJsonBool $perf 'skipWhileTyping' $true)
+    (& $f 'ChkPaste').IsChecked = (Get-WTSJsonBool $perf 'pastePause' $true)
     (& $f 'TxtKeyFuzzy').Text = $(if ($cur.keyBindings.PSObject.Properties['fuzzy']) { [string]$cur.keyBindings.fuzzy } else { 'Ctrl+f' })
     (& $f 'TxtKeyHist').Text = $(if ($cur.keyBindings.PSObject.Properties['history']) { [string]$cur.keyBindings.history } else { 'Ctrl+h' })
     (& $f 'ChkTool').IsChecked = (Get-WTSJsonBool $prov 'ToolProvider' $true)
@@ -145,6 +149,7 @@ function global:Show-WTSSettingsUi {
         try {
             $cur.enabled = [bool]$w.FindName('ChkEnabled').IsChecked
             $cur.autoTrigger = [bool]$w.FindName('ChkAuto').IsChecked
+            Set-WTSJsonProp $cur 'enterCompletes' ([bool]$w.FindName('ChkEnterComp').IsChecked)
             $cur.useTerminalTheme = [bool]$w.FindName('ChkTheme').IsChecked
             $cur.showDetailsPanel = [bool]$w.FindName('ChkDetails').IsChecked
             $cur.zoomOnWheel = [bool]$w.FindName('ChkZoom').IsChecked
@@ -165,6 +170,7 @@ function global:Show-WTSSettingsUi {
             if (-not $cur.PSObject.Properties['performance'] -or -not $cur.performance) { Set-WTSJsonProp $cur 'performance' ([pscustomobject]@{}) }
             Set-WTSJsonProp $cur.performance 'backgroundWorker' ([bool]$w.FindName('ChkWorker').IsChecked)
             Set-WTSJsonProp $cur.performance 'skipWhileTyping' ([bool]$w.FindName('ChkSkip').IsChecked)
+            Set-WTSJsonProp $cur.performance 'pastePause' ([bool]$w.FindName('ChkPaste').IsChecked)
             Set-WTSJsonProp $cur.keyBindings 'fuzzy' ([string]$w.FindName('TxtKeyFuzzy').Text)
             Set-WTSJsonProp $cur.keyBindings 'history' ([string]$w.FindName('TxtKeyHist').Text)
             Set-WTSJsonProp $cur 'version' 3

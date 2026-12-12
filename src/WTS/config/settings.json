@@ -2,6 +2,7 @@
   "version": 3,
   "enabled": true,
   "autoTrigger": true,
+  "enterCompletes": false,
   "useTerminalTheme": true,
   "popupTheme": "dark",
   "minInputChars": 1,
@@ -26,6 +27,9 @@
   "performance": {
     "backgroundWorker": true,
     "skipWhileTyping": true,
+    "pastePause": true,
+    "pasteGapMs": 12,
+    "pasteHoldMs": 40,
     "cache": true,
     "slowProviderMs": 60
   },

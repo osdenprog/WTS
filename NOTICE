@@ -7,3 +7,7 @@ Commercial use requires a separate license (see COMMERCIAL-LICENSE.md).
 
 Any copy, fork or derivative must retain this NOTICE and state:
   "Based on WTS. Original idea and base code by OSden GK init."
+
+The name "WTS" (WTS : Windows Terminal Smart), the command prefix "WTS-" and the logo are reserved to the Author
+(LICENSE section 7). A fork, derivative or similar application must use a different name, or obtain a written
+license to the name from the Author.

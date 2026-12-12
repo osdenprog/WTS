@@ -4,7 +4,7 @@
 
 **WTS (Windows Terminal Smart) is an autosuggest popup for PowerShell in Windows Terminal.** Type a command and a popup with
 completions appears under the cursor (or press **Ctrl+Space**). Navigate with the arrow keys,
-insert with Enter or Tab. Themed from your Windows Terminal color scheme, or dark/light.
+insert with Tab or a double-click (Enter runs what you typed). Themed from your Windows Terminal color scheme, or dark/light.
 
 > Original idea and base code by **OSden GK init**.
 > Free for **noncommercial** use. **Commercial use (for-profit companies) requires a paid license.**
@@ -28,6 +28,7 @@ insert with Enter or Tab. Themed from your Windows Terminal color scheme, or dar
 - **Smarter ranking:** WTS learns what you pick, per command and per folder (`%APPDATA%\WTS\usage.json`, setting `learning`, `WTS-ClearUsage` forgets it)
 - **Fast:** slow lookups (git, catalogs, history, command names, parameter help) run in a background worker and are cached; the popup never waits for them, and typing bursts skip redundant updates. Heavy options are switches, not always-on: `Ctrl+F` / `Ctrl+H` (or the **F** / **H** buttons in the popup footer) turn fuzzy match / history on or off, `Ctrl+Space` asks everything (`WTS-Perf` shows the timings)
 - **Fuzzy matching (switch: Ctrl+F or the F button, barred = off):** `gcm` finds `Get-Command`, `gci` finds `Get-ChildItem`; the letters you typed are highlighted in the list (settings `highlightMatch`, provider `FuzzyProvider`)
+- **Paste-safe (1.0.3):** while you paste text the popup stays out of the way instead of suggesting at every pasted character
 - **Inline parameter help:** after a command and `-` the description panel shows the parameter's type, mandatory, position, pipeline input, allowed values and aliases
 - **Aliases explained:** an alias is shown as `ls  ->  Get-ChildItem` and the panel describes the real command (`WTS-Alias` lists them all)
 - **Tool providers with descriptions** (`providers/tools/*.txt`, plain text you can extend): **git** (every command and option; branches, tags and remotes from your repository), **npm** (scripts from `package.json`), **docker**, **kubectl**, **dotnet**, **winget**, **gh**, **pip**, the **CMD** built-ins and their switches (`dir /s`, `copy /y`, ...; after `cmd /c`, or turn on `CmdCommandProvider`) and **Windows tools** (`ipconfig`, `ping`, `robocopy`, `netsh`, `ssh`, `curl`, `tar`, `wsl`, ...)
@@ -44,7 +45,7 @@ Optional extras (WTS works without them, with the minimum requirements): PSReadL
 the Windows Terminal color scheme (popup theme), PowerShell 7. `WTS --env` checks them and offers to install what is missing.
 
 ## Install
-**Installer (recommended):** download `WTS-Setup-1.0.2.exe` from the [Releases](https://github.com/osdenprog/WTS/releases) page and run it (standard Windows installer; per-user, no admin rights; listed in Settings > Apps and Control Panel > Programs and Features). Then open a new
+**Installer (recommended):** download `WTS-Setup-1.0.3.exe` from the [Releases](https://github.com/osdenprog/WTS/releases) page and run it (standard Windows installer; per-user, no admin rights; listed in Settings > Apps and Control Panel > Programs and Features). Then open a new
 Windows Terminal tab and pick **PowerShell + WTS** in the dropdown.
 
 **One-line install from GitHub (PowerShell):**
@@ -81,7 +82,7 @@ Once installed, the short command **`WTS`** runs the same tool (`WTS --help`). O
 | `--env` | check the optional extras (PSReadLine, Nerd Font, Windows Terminal + theme, PowerShell 7) and offer to install or update what is missing (`[y/N]`, default N); alone it does only this check |
 | `--no-env` | skip that check after an install/update |
 | `-y`, `--yes` | answer Y to every question of the extras check |
-| `--ref <name>` | GitHub branch, tag or commit to use (default `main`), e.g. `--ref v1.0.2` |
+| `--ref <name>` | GitHub branch, tag or commit to use (default `main`), e.g. `--ref v1.0.3` |
 | `--force` | reinstall even if all files are identical to GitHub |
 | `--quiet`, `--no-progress` | print errors only / hide the progress bar |
 | `-V`, `--version` | show the installed version |
@@ -118,7 +119,7 @@ or `Set-ExecutionPolicy -Scope Process Bypass`.
 | Action | How |
 |---|---|
 | Show suggestions | type, or **Ctrl+Space** |
-| Navigate / insert / close | **Up/Down**, **Enter** or **Tab**, **Esc** |
+| Navigate / insert / close | **Up/Down**, **Tab** or double-click (insert), **Enter** (run as typed), **Esc** |
 | Settings | gear button in the popup |
 | Pause / resume suggestions | eye button in the popup (barred eye = paused; Ctrl+Space still works) |
 | Fuzzy match / history on or off | **F** / **H** buttons at the left of the popup footer (barred = off) or Ctrl+F / Ctrl+H (this tab only; start state in Settings) |
@@ -222,18 +223,13 @@ The installer is built with [NSIS 3](https://nsis.sourceforge.io/Download). It i
 adds the optional Windows Terminal profile **PowerShell + WTS**, and registers WTS in Windows Settings > Apps and Control Panel > Programs and Features so it can be uninstalled.
 
 - Source: `installer/NSIS/WTS.nsi`
-- Output: `WTS-Setup-1.0.2.exe`
+- Output: `WTS-Setup-1.0.3.exe`
 - Build locally (Windows, NSIS installed): `installer\NSIS\build-installer.bat`
-- Silent install: `WTS-Setup-1.0.2.exe /S`
-- Installing over an older version is a clean install: the old module folder and docs are deleted first (so files that are gone in the new version do not stay), as are leftovers of the removed Inno/.NET installers and an old `Install.ps1`. It also installs `Install-WTS.ps1` inside the module folder so the `WTS` command (`WTS --help`, `--version`) works. Updating an installer-based install is done by running the newer `WTS-Setup-1.0.2.exe`.
+- Silent install: `WTS-Setup-1.0.3.exe /S`
+- Installing over an older version is a clean install: the old module folder and docs are deleted first (so files that are gone in the new version do not stay), as are leftovers of the removed Inno/.NET installers and an old `Install.ps1`. It also installs `Install-WTS.ps1` inside the module folder so the `WTS` command (`WTS --help`, `--version`) works. Updating an installer-based install is done by running the newer `WTS-Setup-1.0.3.exe`.
 
-On GitHub: push a tag (`git tag v1.0.2 && git push origin v1.0.2`); `.github/workflows/release.yml` builds the installer
-and attaches it (plus `WTS-module-1.0.2.zip`) to the Release.
-
-## Roadmap: language-specific providers
-Planned: providers for **C#** (`csi.exe`, `dotnet`), **Python** (`python.exe`) and other languages. A language provider must be active **only inside its own environment**
-(the Python suggestions only in a Python command or session, the C# suggestions only in a C# interactive session), never mixed into the normal PowerShell suggestions, and each one gets its own full manual.
-See "Roadmap" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+On GitHub: push a tag (`git tag v1.0.3 && git push origin v1.0.3`); `.github/workflows/release.yml` builds the installer
+and attaches it (plus `WTS-module-1.0.3.zip`) to the Release.
 
 ## Tool catalogs, checks and signing
 - **Add a tool:** the knowledge for git, npm, docker, ... is plain text in `src/WTS/providers/tools/*.txt` (format: `providers/tools/README.txt`: `tool`, `cmd` and `opt` lines). Add a file or a line, open a new terminal tab.
@@ -248,6 +244,7 @@ CMD / DOS command completion, Git autocomplete, npm, docker, kubectl, winget, do
 [WTS Noncommercial License with Attribution 1.0](LICENSE): free to use, modify and share for noncommercial
 purposes; every copy or fork must keep the license and state *"Based on WTS. Original idea and base code by
 OSden GK init."* For-profit companies must buy a commercial license. This is source-available, not OSI open source.
+**The name WTS** ("WTS : Windows Terminal Smart", the `WTS-` command prefix and the logo) belongs to the Author ([LICENSE](LICENSE) section 7): a fork, derivative or similar application must use another name, or buy the name / the application from the Author (see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)).
 Not legal advice: have a lawyer review the license before relying on it.
 
 Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md) (contributors grant the Author relicensing rights).

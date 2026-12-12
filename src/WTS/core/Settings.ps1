@@ -27,6 +27,7 @@ function Get-WTSDefaultSettings {
         version          = 3
         enabled          = $true
         autoTrigger      = $true
+        enterCompletes   = $false     # false: Enter runs the line as typed (Tab / double-click completes); true: Enter inserts the highlighted item first
         useTerminalTheme = $true
         popupTheme       = 'dark'
         minInputChars    = 1
@@ -49,6 +50,9 @@ function Get-WTSDefaultSettings {
         performance      = @{
             backgroundWorker = $true   # slow jobs (catalog, command names, history, git, parameter help) run in a background runspace
             skipWhileTyping  = $true   # no popup update while more keys are already waiting (typing bursts, slow computers)
+            pastePause       = $true   # pasted text (Ctrl+V / right click): the popup stays hidden until the paste is finished, no suggestion per pasted character
+            pasteGapMs       = 12      # two keys closer together than this (ms) are a paste, not typing
+            pasteHoldMs      = 40      # the paste is over when no character arrived for this long (ms)
             cache            = $true   # narrow the previous result while you keep typing the same word
             slowProviderMs   = 60      # an automatic provider slower than this 4 times in a row is switched to on-request (0 = never)
         }

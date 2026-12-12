@@ -3,7 +3,7 @@
 Smart Autocomplete / Autocomplete for Terminal (WT), PowerShell, DOS, Git, etc.
 
 ## Install / load
-- **Installer:** run `WTS-Setup-1.0.2.exe` (from the GitHub Releases page). Keep "Add the Windows Terminal profile" ticked (recommended).
+- **Installer:** run `WTS-Setup-1.0.3.exe` (from the GitHub Releases page). Keep "Add the Windows Terminal profile" ticked (recommended).
 - **From GitHub, one line:** `irm https://raw.githubusercontent.com/osdenprog/WTS/main/Install-WTS.ps1 | iex`
   (installs, or updates if WTS is already installed; this is the default only through `irm | iex`). With options: `$env:WTS_ARGS = '--profile'` before the line, or
   `& ([scriptblock]::Create((irm <same URL>))) --update`.
@@ -35,7 +35,7 @@ Smart Autocomplete / Autocomplete for Terminal (WT), PowerShell, DOS, Git, etc.
 ## Using it
 - Type a command: the popup appears under the cursor.
 - **Ctrl+Space** opens it manually (also with an empty or short word).
-- **Up/Down** move, **Enter** or **Tab** insert, **Esc** closes. Enter runs the line when the highlighted item is already what you typed.
+- **Up/Down** move, **Tab** or a **double-click** inserts the highlighted item, **Enter** runs the line **as typed** (the popup only closes), **Esc** closes. Setting `enterCompletes: true` (Settings window) makes Enter insert the highlighted item first, as before 1.0.3.
 - Left/Right/Ctrl+C/Space close the popup.
 - Without the popup, Up/Down browse history as usual.
 
@@ -47,10 +47,11 @@ chosen by file type. `icons: "nerd"` forces glyphs (uses an installed Nerd Font 
 
 ## Speed and the Fuzzy / History switches (1.0.2)
 - **Keys:** just type = automatic providers (PowerShell completion, WTS help, tools such as git/npm/docker, snippets). `Ctrl+F` **switches fuzzy matching on/off**, `Ctrl+H` **switches history on/off** (the **F** and **H** buttons at the left of the popup footer show the state: accent colored = on, dim and barred = off; click them to switch too), `Ctrl+Space` = every provider once. The switch applies to the current tab; the start state comes from the `providers` setting (`auto` = on at start, `manual` = off at start, `off` = never; Settings window: On / Switch / Never). Change the keys with `keyBindings.fuzzy` / `keyBindings.history` (`""` = no key). Ctrl+H is `BackwardDeleteChar` in plain PSReadLine; WTS restores the original when you run `WTS-Disable`.
-- **Modes:** each provider is `auto` (asked on every key press), `manual` (asked on request) or `off`: Settings window, `providers` in settings.json, or `WTS-SetProviderEnabled -Name X -Mode manual` (this session). Version 1.0.2 files that had fuzzy/history `true` are treated as `manual`; write `"auto"` to keep them automatic.
+- **Modes:** each provider is `auto` (asked on every key press), `manual` (asked on request) or `off`: Settings window, `providers` in settings.json, or `WTS-SetProviderEnabled -Name X -Mode manual` (this session). Version 1.0.3 files that had fuzzy/history `true` are treated as `manual`; write `"auto"` to keep them automatic.
 - **Background worker:** the first seconds after `WTS-Enable` the tool help (git, npm ...) and the fuzzy list are still being prepared in the background; they appear by themselves. `WTS-Refresh` re-reads aliases, command names, history and git refs (for example after installing a module). Parameter help and alias syntax text of a command show up from the second key press on that command.
 - **Slow computer?** Keep the F / H switches off when you do not need them, keep `skipWhileTyping` and `cache` on, and check `WTS-Perf`: stage `key` should be a few ms to about 30 ms; a provider that is slow is switched to on-request automatically (`performance.slowProviderMs`, 0 = never). `"performance": { "backgroundWorker": false }` runs the same jobs synchronously (compatibility mode; slower).
 - **Not seeing the popup while typing very fast** is intended: with keys waiting, the update is skipped and the last key of the burst shows it.
+- **Pasting (1.0.3):** while text is pasted (Ctrl+V, right click, Shift+Insert) the popup stays hidden and is not asked for every pasted character; it comes back with the first key you type after the paste. A paste is recognised by keys already waiting in the input queue or by keys arriving faster than anyone can type (`performance.pasteGapMs`, 12 ms) and ends when no character came for `performance.pasteHoldMs` (40 ms). Off: Settings window ("Pause the popup while pasting") or `"pastePause": false`. `WTS-Perf` counts the characters as `Pasted`.
 
 ## Smarter suggestions (1.0.2)
 - **Learning** (`learning`, default on): every inserted suggestion is counted per command (`git|checkout`) and per folder in `%APPDATA%\WTS\usage.json`. Items you pick often rank higher (a boost that grows slowly and is capped, so exact prefix matches still win). `WTS-ClearUsage` deletes the counts; `"learning": false` stops it.
@@ -82,7 +83,7 @@ minimized the popup hides until the next keystroke. Set `onWindowMove` to `hide`
 - **F and H buttons** (left group of the footer, apart from the icons on the right): **F** = fuzzy matching, **H** = history. Accent-colored letter = on (asked on every key); dim barred letter = off. Click a letter or press `Ctrl+F` / `Ctrl+H` to switch it for the current tab (a click is applied at your next key press or Up/Down). When there is nothing to list, Ctrl+F / Ctrl+H show a one-line note `Fuzzy match: ON/OFF` so the press is not silent.
 - **Help (circled ?):** opens this manual on GitHub (https://github.com/osdenprog/WTS/blob/main/docs/MANUAL.md) in your browser.
 - **Info (circled i):** opens About WTS: version, author, license terms, and buttons for GitHub, commercial-license email and the LICENSE file (the popup hides while it is open). Also `WTS-About`.
-- **Click:** click an item in the list to select it (the description updates); double-click inserts it (sends Tab to the terminal). Enter/Tab insert the clicked item too.
+- **Click:** click an item in the list to select it (the description updates); double-click inserts it (sends Tab to the terminal). Tab inserts the clicked item too; Enter runs the line as typed.
 - **Resize (optional):** enable "Allow resizing the popup with the mouse" in Settings (`resizable`), then drag any edge or corner. The size is remembered in `popupSize`; double-click an edge to return to automatic size. A splitter between the list and the description lets you make either side wider (`detailSplit`, double-click it to reset).
 - **Scrolling:** the mouse wheel over the list scrolls it (the selection stays with the keyboard); over the description panel it scrolls the full text.
 - **Copying descriptions:** drag the mouse over the description text to select it (double-click selects a word, triple-click everything) and right-click to copy it (with nothing selected, right-click copies the whole description; the footer shows "Copied to clipboard"). Ctrl+C is not used because the keyboard stays in the terminal.
@@ -92,7 +93,7 @@ minimized the popup hides until the next keystroke. Set `onWindowMove` to `hide`
 
 ## Settings
 `%APPDATA%\WTS\settings.json` (edited by the Settings window). Main keys:
-`enabled`, `autoTrigger`, `useTerminalTheme`, `popupTheme` (`dark`/`light`), `minInputChars`, `maxItems`,
+`enabled`, `autoTrigger`, `enterCompletes` (default false: Enter runs the line as typed, Tab / double-click completes), `useTerminalTheme`, `popupTheme` (`dark`/`light`), `minInputChars`, `maxItems`,
 `learning`, `highlightMatch`, `providers` (map name -> `"auto"` / `"manual"` / `"off"`, or true/false: `PowerShellCommandProvider`, `WTSProvider`, `ToolProvider`, `FuzzyProvider`, `HistoryProvider`, `SnippetProvider`, `CmdCommandProvider`), `performance` (`backgroundWorker`, `skipWhileTyping`, `cache`, `slowProviderMs`), `snippets`, `overrides`,
 `showDetailsPanel`, `zoomOnWheel`, `resizable`, `popupSize`, `detailSplit`, `icons` (`auto`/`nerd`/`letters`), `onWindowMove` (`follow`/`hide`), `fontFamily`, `fontSize`, `keyBindings.open` / `.fuzzy` / `.history`, `position.width/maxHeight/chromeTop/padding/offsetX/offsetY`,
 and optional `colors` overrides. If the popup sits too high or low, adjust `position.chromeTop` and `position.padding`.

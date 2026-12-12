@@ -29,7 +29,7 @@ function Invoke-WTSInstaller {
     $ProgressPreference = 'SilentlyContinue'
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
-    $ver     = '1.0.2'
+    $ver     = '1.0.3'
     $repo    = 'osdenprog/WTS'
     $logFile = Join-Path ([IO.Path]::GetTempPath()) 'WTS-install.log'
     $docs    = [Environment]::GetFolderPath('MyDocuments')
@@ -172,7 +172,7 @@ OPTIONS
                       On its own it does only this check. An install/update also runs it (see NOTES).
   --no-env            Skip that check after install/update.
   -y, --yes           Answer Y to every question of the extras check (no prompts).
-  --ref <name>        Use this GitHub branch, tag or commit (default: main), e.g. --ref v1.0.2
+  --ref <name>        Use this GitHub branch, tag or commit (default: main), e.g. --ref v1.0.3
                       (with --install it downloads that version instead of using local files)
   --force             Reinstall even when all files are already identical to GitHub.
   --quiet             Print errors only.

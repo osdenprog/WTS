@@ -19,6 +19,11 @@ with your company name, intended use, and number of users or seats.
 Pricing and terms are agreed in a written agreement. A commercial license does
 not remove the attribution requirement unless the agreement says so.
 
+## The name WTS
+The name "WTS" / "WTS : Windows Terminal Smart", the command prefix `WTS-` and the logo belong to the Author (`LICENSE` section 7).
+A fork, derivative or similar application must use another name. If you want to use the name WTS for your own product, or to buy the WTS
+application itself, contact the Author (see above); this needs a written agreement.
+
 ## Contributions
 Contributors grant the Author the right to relicense their contributions
 (`LICENSE` section 6). This is what makes selling commercial licenses possible.
