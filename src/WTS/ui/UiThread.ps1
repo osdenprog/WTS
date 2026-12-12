@@ -192,6 +192,8 @@ $xaml = @"
        </Button>
       </StackPanel>
      </Border>
+     <TextBlock x:Name="LangTag" DockPanel.Dock="Left" Text="" Visibility="Collapsed" FontWeight="Bold" FontSize="$hintSize" Foreground="$($c.accent)" VerticalAlignment="Center" Margin="0,0,10,0"
+      ToolTip="Language provider active here: only this language is suggested"/>
      <Button x:Name="Gear" Content="$gear" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
       Foreground="$($c.muted)" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Settings"/>
      <Button x:Name="ModeBtn" Content="$modeGlyph" DockPanel.Dock="Right" MinWidth="22" MinHeight="20" Padding="2,0" FontSize="$fs"
@@ -316,6 +318,17 @@ $global:wtasWin.FindName('HBtn').Add_Click({
     Set-WTSToggleState
 })
 
+# Language tag in the footer, between brackets: (Python), (C#) ... shown while a language provider is active.
+function global:Set-WTSLangTag {
+    param([string]$Tag)
+    try {
+        $t = $global:wtasWin.FindName('LangTag')
+        $t.Text = $Tag
+        $t.Visibility = if ($Tag) { 'Visible' } else { 'Collapsed' }
+        $t.Foreground = if ($global:wtasBrushAccent) { $global:wtasBrushAccent } else { $t.Foreground }
+    } catch { }
+}
+
 function global:Set-WTSMode {
     param([string]$Mode)
     $p = $sync.Palettes[$Mode]
@@ -346,6 +359,7 @@ function global:Set-WTSMode {
     $global:wtasBrushAccent = ConvertTo-WTSBrush $p.accent
     $global:wtasBrushMuted = $mutedBrush
     Set-WTSToggleState
+    try { $w.FindName('LangTag').Foreground = $global:wtasBrushAccent } catch { }
     foreach ($lbi in $global:wtasList.Items) {
         $sp = $lbi.Content
         $sp.Children[0].Foreground = $global:wtasBrushAccent
@@ -382,6 +396,7 @@ function global:Set-WTSZoom {
     }
     $w.FindName('Hint').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
     foreach ($n in 'Gear', 'ModeBtn', 'Detail') { $w.FindName($n).FontSize = $Size }
+    $w.FindName('LangTag').FontSize = [Math]::Round([Math]::Max(8, $Size * 0.8), 1)
     $icoSize = [Math]::Round($Size * 1.35)
     foreach ($n in 'AboutIcon', 'HelpIcon', 'EyeIcon', 'FIcon', 'HIcon') { $w.FindName($n).Width = $icoSize; $w.FindName($n).Height = $icoSize }
     $baseW = if ($global:wtasUseIcons) { 24 } else { 18 }
@@ -751,6 +766,7 @@ $sync.ActShow = [Action[object]]{
         Set-WTSEyeState
         $global:wtasTog['F'] = [bool]$d.Fuzzy; $global:wtasTog['H'] = [bool]$d.History
         Set-WTSToggleState
+        Set-WTSLangTag ([string]$d.Lang)
         $global:wtasWin.FindName('ModeBtn').Visibility = if ($d.ThemeOn) { 'Collapsed' } else { 'Visible' }
         $list.SelectedIndex = [Math]::Min([Math]::Max(0, [int]$d.Index), $list.Items.Count - 1)
         $list.ScrollIntoView($list.SelectedItem)

@@ -171,6 +171,7 @@ foreach ($f in @(Get-ChildItem -LiteralPath $toolDir -File -Filter '*.txt' | Whe
 }
 Write-Result ($bad.Count -eq 0) ("Tool catalogs follow the format ({0} tools)" -f $nTools) (($bad | Select-Object -First 30) -join "`n")
 
+
 # 7. version everywhere
 $ver = if ($man) { [string]$man.ModuleVersion } else { '' }
 $bad = @()

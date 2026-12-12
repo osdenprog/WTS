@@ -120,7 +120,11 @@ flowchart LR
 
 **Would compiled modules (C++ / Rust) make it faster?** Not for this problem. The time was not spent in slow algorithms but in (a) blocking the PSReadLine thread with work that does not have to be there and (b) PowerShell overhead per call (cmdlets, `Get-Command`, AST, process starts), which a compiled DLL would still pay at every call from the script (the call boundary, marshalling, a DLL per architecture x64/ARM64 for Windows PowerShell 5.1 and 7, antivirus false positives on unsigned native code, a toolchain on the build machine). Threads and caches remove the cost; native code would only speed up the part that is already about a millisecond. A compiled helper becomes worthwhile when there is a **big index to search** (for example tens of thousands of file names or a full-text index of man pages) or when work should live in a separate long-running process (a small daemon that the shell talks to over a named pipe). The cheapest first step then is C# (compiled into a .NET assembly in CI, loaded with `Add-Type -Path`; no extra runtime on Windows PowerShell 5.1), Rust only for a separate daemon. The worker job interface (`Send-WTSJob` / `$script:WTS.Shared`) is the place where such a helper would plug in without touching the key handlers.
 
+### Pasting (1.0.3)
+**Paste (`Test-WTSPasting`, `Invoke-WTSPaste` in core/Engine.ps1):** characters pasted into the terminal arrive as key events, and each one would run the popup. `Test-WTSPasting` (called first by the char / backspace handlers) flags a paste when `[Console]::KeyAvailable` is true or the gap to the previous key is under `performance.pasteGapMs`, keeps the state while keys follow within `pasteHoldMs`, and the handlers then only insert the character and hide the popup. Ctrl+V / Shift+Insert (when PSReadLine receives them) are bound to `Invoke-WTSPaste`; `WTS-Disable` restores them to `Paste`.
+
 ## Flow of one keystroke
+0a. (1.0.3) `Test-WTSPasting`: a paste (keys already queued, or keys closer together than a person types) only inserts the character and hides the popup.
 0. (1.0.2) If more keys are already waiting, the update is skipped (see Performance architecture).
 1. A printable-key handler inserts the character, then calls `Update-WTSPopup`.
 2. `Update-WTSPopup` first applies the folder overrides (`Update-WTSFolderSettings`), reads `GetBufferState`, asks the providers that apply (mode auto, plus the on-request ones that were requested) for candidates, adds the learned usage boost to the sort keys, sorts them (native parallel-array sort) and de-duplicates, cuts to `maxItems`, then `Update-WTSItemInfo` (core/Enrich.ps1) enriches only those few items (alias target and description, parameter help, `Match` positions for highlighting). When an item is inserted, `Complete-WTSSelected` calls `Add-WTSUsage`.
@@ -200,13 +204,6 @@ own `Import-Module WTS` lines outside the block); PSModulePath folders are never
 With no option: run from a file (`$PSCommandPath` set) it shows the help, through `irm | iex` it installs or updates. A copy of the script is placed in the module folder; `core/Cli.ps1` exports `WTS-Invoke` with the alias `WTS`, which runs that copy
 (the module is auto-loaded when `WTS` is typed). Log file: `%TEMP%\WTS-install.log`.
 
-## Roadmap: language-specific providers (planned, not implemented)
-Providers for C# (`csi.exe`, `dotnet`), Python (`python.exe`) and other languages are planned. Rules agreed so far:
-- A language provider is **context bound**: it is active only inside its own environment (Python suggestions only in a Python command or session, C# suggestions only in a C# interactive session) and returns nothing everywhere else, so it never mixes with the normal PowerShell, git or CMD suggestions.
-- Each language provider ships with its own full manual (a `docs/` page and help entries in the popup, like `WTSprovider.ps1` does for WTS itself); a new language is added as a provider file plus a manual.
-- Design question to settle first: WTS works through PSReadLine key handlers, which are active at the PowerShell prompt only. While `python.exe` or `csi.exe` owns the console (their own REPL), PSReadLine is not running, so in-REPL suggestions need another mechanism (for example a startup hook of the interpreter, or a console input layer). Until then a language provider can already help at the PowerShell prompt, for example in `python -m <module>` / `python script.py <file>` / `dotnet csi` command lines, using a context check such as "the command word is `python`".
-- Planned shape: a provider gets an optional context test (which command word or session it belongs to) next to `GetCompletions`; `WTS-RegisterProvider` would take it as a parameter.
-
 ## Windows installer
 One installer exists: NSIS. It is per-user, installs to `%LOCALAPPDATA%\Programs\WTS`, shows the license, optionally writes the
 Windows Terminal profile fragment, and registers an uninstall entry.
@@ -215,6 +212,6 @@ Windows Terminal profile fragment, and registers an uninstall entry.
   per-user install, Apps & Features entry in `HKCU`, uninstaller that offers to delete `%APPDATA%\WTS`; the profile fragment is written with `FileWrite`
   (backslashes in the module path become `/` so no JSON escaping is needed).
 - The NSIS script does a clean install over an older version: it deletes `$INSTDIR\WTS` (only if it holds `WTS.psd1`) and `docs\*.md`, the old `Install.ps1` and leftovers of the removed Inno/.NET installers, then copies the module (`File /r src\WTS`, so new files such as `providers/WTSprovider.ps1` are included automatically) plus `Install-WTS.ps1`.
-- `installer/NSIS/build-installer.bat`: builds `installer\NSIS\dist\WTS-Setup-1.0.2.exe`.
+- `installer/NSIS/build-installer.bat`: builds `installer\NSIS\dist\WTS-Setup-1.0.3.exe`.
 
 `.github/workflows/release.yml` builds it on GitHub Actions for tags `v*`.

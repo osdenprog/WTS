@@ -20,13 +20,13 @@ If they do not exist the signing step is skipped.
 2. On GitHub: **Settings > Secrets and variables > Actions > New repository secret**:
    - `WTS_SIGN_PFX_BASE64` - the base64 text from step 1
    - `WTS_SIGN_PFX_PASSWORD` - the password of the `.pfx`
-3. Push a version tag (`git tag v1.0.2 && git push origin v1.0.2`). The workflow builds the installer, signs it with
+3. Push a version tag (`git tag v1.0.3 && git push origin v1.0.3`). The workflow builds the installer, signs it with
    `signtool` (SHA-256, timestamp from `timestamp.digicert.com`), verifies the signature and attaches it to the Release.
 
 ## Sign by hand
 ```bat
-signtool sign /f wts-signing.pfx /p PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "WTS" installer\NSIS\dist\WTS-Setup-1.0.2.exe
-signtool verify /pa installer\NSIS\dist\WTS-Setup-1.0.2.exe
+signtool sign /f wts-signing.pfx /p PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "WTS" installer\NSIS\dist\WTS-Setup-1.0.3.exe
+signtool verify /pa installer\NSIS\dist\WTS-Setup-1.0.3.exe
 ```
 
 ## Notes

@@ -26,6 +26,9 @@
   "performance": {
     "backgroundWorker": true,
     "skipWhileTyping": true,
+    "pastePause": true,
+    "pasteGapMs": 12,
+    "pasteHoldMs": 40,
     "cache": true,
     "slowProviderMs": 60
   },

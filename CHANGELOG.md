@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.0.2 - 2026-12-08 (current development)
+## 1.0.3 - 2026-12-12
+- **Pasting no longer makes the popup suggest at every pasted character.** While text is pasted (Ctrl+V, right click, Shift+Insert) the popup is hidden and not asked for each character; it comes back with the first key you type after the paste. A paste is recognised by keys already waiting in the input queue or arriving faster than anyone can type, and ends when no character came for 40 ms. Settings: `performance.pastePause` (default on), `pasteGapMs` (12), `pasteHoldMs` (40), check box "Pause the popup while pasting" in the Settings window; `WTS-Perf` counts `Pasted`. Ctrl+V and Shift+Insert are bound to a handler that hides the popup and pastes (`WTS-Disable` restores them).
+- Fix: `Install-WTS.ps1` ended with `[ERROR] Argument types do not match` at the end of an update on PowerShell 7.7 (a generic List wrapped in the array operator); `scripts/Test-WTS.ps1` now fails when any script does this, and checks the language catalogs.
+
+## 1.0.2 - 2026-12-08
 - **Speed (reworked after the first 1.0.2 test, goal: as fast as 1.0.1 or faster).** The 1.0.2 features did their work inside the key press, and PSReadLine waits for the key handler, so typing felt slow. Now:
   - A **background worker** (one low-priority runspace, `core/Worker.ps1` + `core/WorkerJobs.ps1`) parses the tool catalog, builds the list of command names, reads the history file, asks git for branches/tags/remotes and builds parameter help and syntax text. The key handler only reads finished results from memory (a result that is not ready yet is simply skipped for that key press). Switch off with `performance.backgroundWorker: false` (same jobs, run synchronously).
   - **Skip while typing:** when more keys are already waiting the popup update is skipped; the last key of the burst updates it (`performance.skipWhileTyping`). Self-adjusting on slow computers.
@@ -10,7 +14,6 @@
   - **Slow-provider guard:** an automatic provider that takes more than `performance.slowProviderMs` (60) ms four times in a row is switched to on-request.
   - New commands: `WTS-Perf` (time per provider/stage, skipped keys, cache hits) and `WTS-Refresh`; `WTS-SetProviderEnabled -Mode auto|manual|off`; `WTS-CompletionTest -All`; the Settings window has the provider modes, the two keys and the performance options. `WTS-RegisterProvider` got `-Mode`, `-Context` and `-Exclusive` (providers that apply only in a given context; used by the planned language providers).
   - Fix: the enrich step failed with "Argument types do not match" on PowerShell 7.7 (a generic List passed to `@()`), which stopped the popup from appearing; plain arrays are used now.
-  - Fix: `Install-WTS.ps1` ended with `[ERROR] Argument types do not match` at the end of an update (the list of old leftovers was returned with a generic List wrapped in the array operator, which PowerShell 7.7 rejects); it returns a plain array now. `scripts/Test-WTS.ps1` has a new check that fails when any script wraps a generic List this way.
   - Safety: skipping while typing happens only when the last update was slow and never more than twice in a row; `WTS-Status` shows `LastLog` (the last internal error/notice, also without `WTS_DEBUG`).
   - Compiled modules (C++/Rust): not needed for this fix; see the answer in `docs/ARCHITECTURE.md` (Performance architecture).
 - **Learning:** WTS remembers which suggestions you pick, per command and per folder (`%APPDATA%\WTS\usage.json`), and ranks them higher next time. Setting `learning`; new command `WTS-ClearUsage`.

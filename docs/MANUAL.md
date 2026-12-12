@@ -3,7 +3,7 @@
 Smart Autocomplete / Autocomplete for Terminal (WT), PowerShell, DOS, Git, etc.
 
 ## Install / load
-- **Installer:** run `WTS-Setup-1.0.2.exe` (from the GitHub Releases page). Keep "Add the Windows Terminal profile" ticked (recommended).
+- **Installer:** run `WTS-Setup-1.0.3.exe` (from the GitHub Releases page). Keep "Add the Windows Terminal profile" ticked (recommended).
 - **From GitHub, one line:** `irm https://raw.githubusercontent.com/osdenprog/WTS/main/Install-WTS.ps1 | iex`
   (installs, or updates if WTS is already installed; this is the default only through `irm | iex`). With options: `$env:WTS_ARGS = '--profile'` before the line, or
   `& ([scriptblock]::Create((irm <same URL>))) --update`.
@@ -47,10 +47,11 @@ chosen by file type. `icons: "nerd"` forces glyphs (uses an installed Nerd Font 
 
 ## Speed and the Fuzzy / History switches (1.0.2)
 - **Keys:** just type = automatic providers (PowerShell completion, WTS help, tools such as git/npm/docker, snippets). `Ctrl+F` **switches fuzzy matching on/off**, `Ctrl+H` **switches history on/off** (the **F** and **H** buttons at the left of the popup footer show the state: accent colored = on, dim and barred = off; click them to switch too), `Ctrl+Space` = every provider once. The switch applies to the current tab; the start state comes from the `providers` setting (`auto` = on at start, `manual` = off at start, `off` = never; Settings window: On / Switch / Never). Change the keys with `keyBindings.fuzzy` / `keyBindings.history` (`""` = no key). Ctrl+H is `BackwardDeleteChar` in plain PSReadLine; WTS restores the original when you run `WTS-Disable`.
-- **Modes:** each provider is `auto` (asked on every key press), `manual` (asked on request) or `off`: Settings window, `providers` in settings.json, or `WTS-SetProviderEnabled -Name X -Mode manual` (this session). Version 1.0.2 files that had fuzzy/history `true` are treated as `manual`; write `"auto"` to keep them automatic.
+- **Modes:** each provider is `auto` (asked on every key press), `manual` (asked on request) or `off`: Settings window, `providers` in settings.json, or `WTS-SetProviderEnabled -Name X -Mode manual` (this session). Version 1.0.3 files that had fuzzy/history `true` are treated as `manual`; write `"auto"` to keep them automatic.
 - **Background worker:** the first seconds after `WTS-Enable` the tool help (git, npm ...) and the fuzzy list are still being prepared in the background; they appear by themselves. `WTS-Refresh` re-reads aliases, command names, history and git refs (for example after installing a module). Parameter help and alias syntax text of a command show up from the second key press on that command.
 - **Slow computer?** Keep the F / H switches off when you do not need them, keep `skipWhileTyping` and `cache` on, and check `WTS-Perf`: stage `key` should be a few ms to about 30 ms; a provider that is slow is switched to on-request automatically (`performance.slowProviderMs`, 0 = never). `"performance": { "backgroundWorker": false }` runs the same jobs synchronously (compatibility mode; slower).
 - **Not seeing the popup while typing very fast** is intended: with keys waiting, the update is skipped and the last key of the burst shows it.
+- **Pasting (1.0.3):** while text is pasted (Ctrl+V, right click, Shift+Insert) the popup stays hidden and is not asked for every pasted character; it comes back with the first key you type after the paste. A paste is recognised by keys already waiting in the input queue or by keys arriving faster than anyone can type (`performance.pasteGapMs`, 12 ms) and ends when no character came for `performance.pasteHoldMs` (40 ms). Off: Settings window ("Pause the popup while pasting") or `"pastePause": false`. `WTS-Perf` counts the characters as `Pasted`.
 
 ## Smarter suggestions (1.0.2)
 - **Learning** (`learning`, default on): every inserted suggestion is counted per command (`git|checkout`) and per folder in `%APPDATA%\WTS\usage.json`. Items you pick often rank higher (a boost that grows slowly and is capped, so exact prefix matches still win). `WTS-ClearUsage` deletes the counts; `"learning": false` stops it.

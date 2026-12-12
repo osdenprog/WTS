@@ -168,6 +168,7 @@ function Show-WTSPopup {
         Hwnd = [int64]$Anchor.Hwnd
         ThemeOn = [bool]$script:WTS.Settings.useTerminalTheme
         Fuzzy = [bool]$tg.Fuzzy; History = [bool]$tg.History
+        Lang = [string]$script:WTS.ActiveLang
     })
     $script:WTS.Visible = $true
 }
@@ -183,7 +184,7 @@ function Select-WTSPopupIndex {
 }
 
 function Get-WTSModuleVersion {
-    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.2' }
+    try { [string](Import-PowerShellDataFile -LiteralPath (Join-Path $script:WTSModuleRoot 'WTS.psd1')).ModuleVersion } catch { '1.0.3' }
 }
 
 function WTS-About {

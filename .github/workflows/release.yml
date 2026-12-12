@@ -1,5 +1,5 @@
 # Builds the Windows installer (NSIS) and attaches it to a GitHub Release
-# when you push a tag like v1.0.2. Can also be started by hand (Actions > release > Run workflow).
+# when you push a tag like v1.0.3. Can also be started by hand (Actions > release > Run workflow).
 name: release
 on:
   push:
@@ -59,8 +59,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory release-files | Out-Null
-          Copy-Item installer\NSIS\dist\WTS-Setup-1.0.2.exe release-files\
-          Compress-Archive -Path src\WTS -DestinationPath release-files\WTS-module-1.0.2.zip
+          Copy-Item installer\NSIS\dist\WTS-Setup-1.0.3.exe release-files\
+          Compress-Archive -Path src\WTS -DestinationPath release-files\WTS-module-1.0.3.zip
       - uses: actions/upload-artifact@v4
         with:
           name: WTS-installer

@@ -2,15 +2,15 @@
 ; Noncommercial license with attribution - see LICENSE and NOTICE.
 ;
 ; NSIS 3 script (Modern UI 2). Build with:   makensis installer\NSIS\WTS.nsi
-; Output: installer\NSIS\dist\WTS-Setup-1.0.2.exe  (create the dist folder first; build-installer.bat does it)
+; Output: installer\NSIS\dist\WTS-Setup-1.0.3.exe  (create the dist folder first; build-installer.bat does it)
 ;
 ; Per-user install (no admin rights). Appears in Windows Settings > Apps and in the classic Control Panel
-; "Programs and Features" with an Uninstall button. Silent install: WTS-Setup-1.0.2.exe /S
+; "Programs and Features" with an Uninstall button. Silent install: WTS-Setup-1.0.3.exe /S
 
 Unicode true
 !define APPNAME   "WTS"
-!define VERSION   "1.0.2"
-!define VERSIONNUM "1.0.2.0"
+!define VERSION   "1.0.3"
+!define VERSIONNUM "1.0.3.0"
 !define PUBLISHER "OSden GK init"
 !define URL       "https://github.com/osdenprog/WTS"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WTS"
